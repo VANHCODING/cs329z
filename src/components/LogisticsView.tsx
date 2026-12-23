@@ -56,12 +56,15 @@ export function LogisticsView({ lang, t }: LogisticsViewProps) {
           <div className="info-kv__label">Contact & Platforms</div>
           <div className="info-kv__val" style={{ display: 'flex', flexDirection: 'column', gap: 2, fontSize: 13 }}>
             <a href={`mailto:${COURSE_INFO.contactEmail}`}>{COURSE_INFO.contactEmail}</a>
-            <div style={{ display: 'flex', gap: 10 }}>
+            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
               <a href={COURSE_INFO.edUrl} target="_blank" rel="noopener noreferrer">
                 Ed Discussion ↗
               </a>
               <a href={COURSE_INFO.canvasUrl} target="_blank" rel="noopener noreferrer">
                 Canvas ↗
+              </a>
+              <a href={COURSE_INFO.siteUrl} target="_blank" rel="noopener noreferrer">
+                cs329z.stanford.edu ↗
               </a>
             </div>
           </div>

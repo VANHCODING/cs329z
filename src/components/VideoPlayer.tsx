@@ -1,13 +1,5 @@
 import { useEffect, useState } from 'react';
-import {
-  AlertCircle,
-  ArrowRight,
-  ExternalLink,
-  HardDrive,
-  PictureInPicture2,
-  Play,
-  Video,
-} from 'lucide-react';
+import { ExternalLink, Play } from 'lucide-react';
 import { Translations } from '../i18n/translations';
 
 interface VideoPlayerProps {
@@ -18,7 +10,6 @@ interface VideoPlayerProps {
   duration?: string;
   embedBlocked?: boolean;
   t: Translations['video'];
-  onJumpToInlineDemo?: () => void;
 }
 
 export function VideoPlayer({
@@ -29,7 +20,6 @@ export function VideoPlayer({
   duration,
   embedBlocked = false,
   t,
-  onJumpToInlineDemo,
 }: VideoPlayerProps) {
   const [forceEmbed, setForceEmbed] = useState(false);
 
@@ -61,105 +51,82 @@ export function VideoPlayer({
   const showBlockedCard = embedBlocked && !forceEmbed;
 
   return (
-    <div className="video-box">
-      {showBlockedCard ? (
-        <div className="video-blocked">
-          {posterUrl && (
-            <img src={posterUrl} alt={title} className="video-blocked__bg" />
-          )}
-          <div className="video-blocked__overlay">
-            <div className="video-blocked__icon">
-              <AlertCircle size={22} />
-            </div>
-            <div className="video-blocked__title">{t.blockedTitle}</div>
-            <p className="video-blocked__desc">{t.blockedDesc}</p>
-            <div className="video-blocked__actions">
+    <div className="video-block">
+      <div className="video-frame">
+        {showBlockedCard ? (
+          <div className="video-blocked">
+            {posterUrl && (
+              <img src={posterUrl} alt={title} className="video-blocked__bg" />
+            )}
+            <div className="video-blocked__overlay">
+              <button
+                type="button"
+                className="video-blocked__play"
+                onClick={openMiniWindow}
+                aria-label={t.openMiniWindow}
+              >
+                <Play size={22} fill="currentColor" style={{ marginLeft: 2 }} />
+              </button>
+              <div className="video-blocked__title">{t.blockedTitle}</div>
+              <p className="video-blocked__desc">{t.blockedDesc}</p>
               <button
                 type="button"
                 className="btn btn--primary"
                 onClick={openMiniWindow}
               >
-                <PictureInPicture2 size={14} />
                 {t.openMiniWindow}
               </button>
-              <button
-                type="button"
-                className="btn"
-                style={{
-                  background: 'rgba(255,255,255,0.12)',
-                  color: '#FFFFFF',
-                  borderColor: 'rgba(255,255,255,0.32)',
-                }}
-                onClick={() => setForceEmbed(true)}
-              >
-                <Play size={14} />
-                {t.tryInlineEmbed}
-              </button>
-              {onJumpToInlineDemo && (
-                <button
-                  type="button"
-                  className="btn"
-                  style={{
-                    background: 'rgba(23,94,84,0.88)',
-                    color: '#FFFFFF',
-                    borderColor: 'rgba(255,255,255,0.28)',
-                  }}
-                  onClick={onJumpToInlineDemo}
-                >
-                  {t.jumpToInlineDemo}
-                  <ArrowRight size={14} />
+              <div className="video-blocked__links">
+                <a href={watchUrl} target="_blank" rel="noopener noreferrer">
+                  {t.openYouTube}
+                  <ExternalLink size={11} />
+                </a>
+                <span aria-hidden="true">·</span>
+                <button type="button" onClick={() => setForceEmbed(true)}>
+                  {t.tryInlineEmbed}
                 </button>
-              )}
+              </div>
             </div>
           </div>
-        </div>
-      ) : (
-        <div className="video-stage">
-          <iframe
-            key={`${source}-${mediaId}`}
-            src={embedUrl}
-            title={title}
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
-            allowFullScreen
-          />
-        </div>
-      )}
+        ) : (
+          <div className="video-stage">
+            <iframe
+              key={`${source}-${mediaId}`}
+              src={embedUrl}
+              title={title}
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+              allowFullScreen
+            />
+          </div>
+        )}
+      </div>
 
       {embedBlocked && forceEmbed && (
-        <div className="pdf-notice">{t.inlineBlockedWarning}</div>
+        <div className="video-hint">{t.inlineBlockedWarning}</div>
       )}
 
-      <div className="video-bar">
-        <div className="video-bar__left">
-          <span className={`badge ${source === 'gdrive' ? 'badge--pine' : 'badge--neutral'}`}>
-            {source === 'gdrive' ? <HardDrive size={11} /> : <Video size={11} />}
-            {source === 'gdrive' ? t.sourceDrive : t.sourceYouTube}
-          </span>
-          {duration && <span className="mono">{duration}</span>}
-        </div>
-
-        <div className="video-bar__right">
+      <div className="video-caption">
+        <span className="video-caption__meta">
+          {source === 'gdrive' ? t.sourceDrive : t.sourceYouTube}
+          {duration ? ` · ${duration}` : ''}
+        </span>
+        <div className="video-caption__links">
           {embedBlocked && forceEmbed && (
-            <button
-              type="button"
-              className="btn btn--sm"
-              onClick={() => setForceEmbed(false)}
-            >
+            <button type="button" className="text-link" onClick={() => setForceEmbed(false)}>
               {t.backToCard}
             </button>
           )}
-          <button type="button" className="btn btn--sm" onClick={openMiniWindow}>
-            <PictureInPicture2 size={12} />
+          <button type="button" className="text-link" onClick={openMiniWindow}>
             {t.openMiniWindow}
           </button>
           <a
             href={watchUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="btn btn--sm"
+            className="text-link"
           >
-            <ExternalLink size={12} />
             {source === 'gdrive' ? t.openDrive : t.openYouTube}
+            <ExternalLink size={11} />
           </a>
         </div>
       </div>

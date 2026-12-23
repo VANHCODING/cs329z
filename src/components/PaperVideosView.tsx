@@ -233,13 +233,6 @@ export function PaperVideosView({
                 <div className="video-card__body">
                   <div className="video-card__title">{pv.title}</div>
                   <div className="video-card__presenter">{pv.presenter}</div>
-                  <div className="video-card__topics">
-                    {pv.topics.map((topic) => (
-                      <span key={topic} className="badge badge--neutral">
-                        {topic}
-                      </span>
-                    ))}
-                  </div>
                 </div>
               </button>
             );

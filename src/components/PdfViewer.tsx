@@ -13,12 +13,21 @@ interface PdfViewerProps {
   url: string;
   label: string;
   corsBlobMode?: boolean;
+  leftSlot?: React.ReactNode;
+  hideTitle?: boolean;
   t: Translations['pdf'];
 }
 
 type ViewerEngine = 'native' | 'google';
 
-export function PdfViewer({ url, label, corsBlobMode = false, t }: PdfViewerProps) {
+export function PdfViewer({
+  url,
+  label,
+  corsBlobMode = false,
+  leftSlot,
+  hideTitle = false,
+  t,
+}: PdfViewerProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [engine, setEngine] = useState<ViewerEngine>('native');
   const [blobUrl, setBlobUrl] = useState<string | null>(null);
@@ -141,9 +150,14 @@ export function PdfViewer({ url, label, corsBlobMode = false, t }: PdfViewerProp
       className={`pdf-viewer${isMaximized ? ' pdf-viewer--maximized' : ''}`}
     >
       <div className="pdf-toolbar">
-        <div className="pdf-toolbar__title" title={label}>
-          <FileText size={14} style={{ flexShrink: 0 }} />
-          <span>{label}</span>
+        <div className="pdf-toolbar__left">
+          {leftSlot}
+          {!hideTitle && (
+            <div className="pdf-toolbar__title" title={label}>
+              <FileText size={14} style={{ flexShrink: 0 }} />
+              <span>{label}</span>
+            </div>
+          )}
         </div>
 
         <div className="pdf-toolbar__actions">

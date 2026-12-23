@@ -154,18 +154,15 @@ export function AssignmentsView({
                   onClick={() => onSelectAssignment(a.id)}
                 >
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-                    <span className="badge badge--cardinal mono">{a.code}</span>
+                    <span className="mono" style={{ fontSize: 12, fontWeight: 600, color: 'var(--brand-cardinal)' }}>
+                      {a.code}
+                    </span>
                     <span style={{ fontSize: 12, color: 'var(--ink-muted)' }}>{a.weeks}</span>
                   </div>
                   <strong style={{ fontSize: 15, color: 'var(--ink-primary)' }}>{a.title}</strong>
                   <span style={{ fontSize: 13, color: 'var(--ink-secondary)' }}>
                     {lang === 'vi' ? a.subtitleVi : a.subtitleEn}
                   </span>
-                  {a.weight && (
-                    <span className="badge badge--pine" style={{ alignSelf: 'flex-start', marginTop: 4 }}>
-                      {a.weight}
-                    </span>
-                  )}
                 </button>
               );
             })}
