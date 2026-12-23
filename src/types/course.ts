@@ -1,7 +1,7 @@
 export type Lang = 'vi' | 'en';
 export type Theme = 'light' | 'dark';
 export type AppView = 'lectures' | 'paper-videos' | 'assignments' | 'project' | 'logistics';
-export type LectureStage = 'video' | 'slides' | 'paper' | 'notes';
+export type LectureStage = 'video' | 'guide' | 'slides' | 'paper' | 'notes';
 
 export interface Speaker {
   name: string;
@@ -15,7 +15,27 @@ export interface Reading {
   venue: string;
   url: string;
   inlinePdfUrl?: string;
+  htmlUrl?: string;
+  translateUrl?: string;
   isAdditional?: boolean;
+}
+
+export interface GlossaryTerm {
+  term: string;
+  vi: string;
+  explanation: string;
+}
+
+export interface LectureGuideSection {
+  heading: string;
+  points: string[];
+}
+
+export interface LectureGuideVi {
+  summaryVi: string;
+  keyTakeaways: LectureGuideSection[];
+  glossary: GlossaryTerm[];
+  readingSummaries: Record<string, string>;
 }
 
 export interface CodeCompanion {

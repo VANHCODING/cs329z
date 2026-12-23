@@ -11,6 +11,7 @@ import {
   Download,
   ExternalLink,
   FileText,
+  Languages,
   NotebookPen,
   PanelLeftClose,
   PanelLeftOpen,
@@ -19,6 +20,7 @@ import {
   X,
 } from 'lucide-react';
 import { LECTURES, SPECIAL_SCHEDULE_EVENTS, TOTAL_VIDEO_HOURS } from '../data/lectures';
+import { LECTURE_GUIDES_VI } from '../data/lectureGuidesVi';
 import { Lang, Lecture, LectureStage, Reading } from '../types/course';
 import { Translations } from '../i18n/translations';
 import { VideoPlayer } from './VideoPlayer';
@@ -85,6 +87,8 @@ export function LectureStudio({
     () => LECTURES.find((l) => l.id === activeLectureId) || LECTURES[0],
     [activeLectureId]
   );
+
+  const activeGuide = LECTURE_GUIDES_VI[activeLecture.id];
 
   const activeIndex = useMemo(
     () => LECTURES.findIndex((l) => l.id === activeLecture.id),
@@ -190,6 +194,7 @@ export function LectureStudio({
     <div className="reading-rows">
       {items.map((r) => {
         const done = completedReadings.includes(r.id);
+        const viSummary = activeGuide?.readingSummaries[r.id];
         return (
           <div key={r.id} className={`reading-row${done ? ' reading-row--done' : ''}`}>
             <button
@@ -205,6 +210,9 @@ export function LectureStudio({
               <div className="reading-row__meta">
                 {r.authors} · {r.venue}
               </div>
+              {lang === 'vi' && viSummary && (
+                <div className="reading-row__summary">{viSummary}</div>
+              )}
             </div>
             <div className="reading-row__actions">
               {r.inlinePdfUrl && (
@@ -216,6 +224,18 @@ export function LectureStudio({
                   <FileText size={12} />
                   {t.studio.readPdfInApp}
                 </button>
+              )}
+              {r.translateUrl && (
+                <a
+                  href={r.translateUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="pill-action pill-action--quiet"
+                  title={r.htmlUrl ? 'Google Translate arXiv HTML' : 'Google Translate'}
+                >
+                  <Languages size={12} />
+                  {t.studio.translateVi}
+                </a>
               )}
               <a
                 href={r.url}
@@ -354,6 +374,18 @@ export function LectureStudio({
                             <span className="rail-subitem__meta mono">{lec.duration}</span>
                           </button>
 
+                          <button
+                            type="button"
+                            className={`rail-subitem${stage === 'guide' ? ' rail-subitem--active' : ''}`}
+                            onClick={() => {
+                              onStageChange('guide');
+                              onCloseMobileRail();
+                            }}
+                          >
+                            <Languages size={14} />
+                            <span>{t.studio.subGuide}</span>
+                          </button>
+
                           {lec.slidesUrl && (
                             <button
                               type="button"
@@ -458,25 +490,43 @@ export function LectureStudio({
                 watchUrl={activeLecture.videoWatchUrl}
                 duration={activeLecture.duration}
                 embedBlocked={activeLecture.embedBlocked}
+                lang={lang}
                 t={t.video}
               />
 
-              {activeLecture.slidesUrl && (
+              <div className="quick-links-grid">
                 <button
                   type="button"
                   className="slide-row-cta"
-                  onClick={() => onStageChange('slides')}
+                  onClick={() => onStageChange('guide')}
                 >
                   <span className="slide-row-cta__left">
-                    <FileText size={17} style={{ color: 'var(--brand-cardinal)' }} />
-                    <span>{t.studio.openSlideRowLabel}</span>
+                    <Languages size={17} style={{ color: 'var(--brand-palo-alto)' }} />
+                    <span>{t.studio.openGuideRowLabel}</span>
                   </span>
-                  <span className="slide-row-cta__action">
-                    {t.studio.openSlideRowAction}
+                  <span className="slide-row-cta__action slide-row-cta__action--pine">
+                    {t.studio.openGuideRowAction}
                     <ArrowRight size={14} />
                   </span>
                 </button>
-              )}
+
+                {activeLecture.slidesUrl && (
+                  <button
+                    type="button"
+                    className="slide-row-cta"
+                    onClick={() => onStageChange('slides')}
+                  >
+                    <span className="slide-row-cta__left">
+                      <FileText size={17} style={{ color: 'var(--brand-cardinal)' }} />
+                      <span>{t.studio.openSlideRowLabel}</span>
+                    </span>
+                    <span className="slide-row-cta__action">
+                      {t.studio.openSlideRowAction}
+                      <ArrowRight size={14} />
+                    </span>
+                  </button>
+                )}
+              </div>
 
               <div className="lesson-prose">
                 {activeLecture.guests && activeLecture.guests.length > 0 && (
@@ -495,7 +545,11 @@ export function LectureStudio({
                   </p>
                 )}
 
-                <p className="lecture-details__desc">{activeLecture.description}</p>
+                <p className="lecture-details__desc">
+                  {lang === 'vi' && activeGuide
+                    ? activeGuide.summaryVi
+                    : activeLecture.description}
+                </p>
               </div>
 
               {activeLecture.codeCompanion && (
@@ -595,13 +649,174 @@ export function LectureStudio({
           </div>
         )}
 
-        {/* Stage 2 (On-demand): Full Slide PDF with single slim toolbar */}
+        {/* Stage 2 (On-demand): Vietnamese Study Guide & Glossary */}
+        {stage === 'guide' && activeGuide && (
+          <div className="studio-doc-stage">
+            <div className="pdf-toolbar">
+              <div className="pdf-toolbar__left">
+                <div className="doc-toolbar-left-slot">
+                  {railCollapsed && (
+                    <button
+                      type="button"
+                      className="ghost-btn ghost-btn--sm"
+                      onClick={() => setRailCollapsed(false)}
+                      aria-label={t.nav.curriculum}
+                    >
+                      <PanelLeftOpen size={15} />
+                    </button>
+                  )}
+                  {backButton}
+                  <span className="doc-toolbar-sep" aria-hidden="true">/</span>
+                </div>
+                <div className="pdf-toolbar__title">
+                  <Languages size={14} style={{ flexShrink: 0, color: 'var(--brand-palo-alto)' }} />
+                  <span>
+                    {activeLecture.code} · {t.studio.subGuide}
+                  </span>
+                </div>
+              </div>
+
+              {activeLecture.slidesUrl && (
+                <div className="pdf-toolbar__actions">
+                  <button
+                    type="button"
+                    className="btn btn--sm"
+                    onClick={() => onStageChange('slides')}
+                  >
+                    <FileText size={13} />
+                    {t.studio.guideSlideLink}
+                  </button>
+                </div>
+              )}
+            </div>
+
+            <div className="guide-stage">
+              <div className="guide-container">
+                <header className="guide-head">
+                  <div className="lesson-head__breadcrumb">
+                    {t.studio.weekLabel(activeLecture.week)} · {activeLecture.date} · {activeLecture.theme}
+                  </div>
+                  <h1 className="guide-title">{activeLecture.title}</h1>
+                  <p className="guide-summary">{activeGuide.summaryVi}</p>
+                </header>
+
+                <section className="guide-section">
+                  <h2 className="lesson-section-title">{t.studio.guideOutlineTitle}</h2>
+                  <div className="guide-outline">
+                    {activeGuide.keyTakeaways.map((sec) => (
+                      <div key={sec.heading} className="guide-outline__block">
+                        <h3>{sec.heading}</h3>
+                        <ul>
+                          {sec.points.map((pt) => (
+                            <li key={pt}>{pt}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+
+                <section className="guide-section">
+                  <h2 className="lesson-section-title">{t.studio.guideGlossaryTitle}</h2>
+                  <div className="glossary-table-wrap">
+                    <table className="glossary-table">
+                      <thead>
+                        <tr>
+                          <th style={{ width: '32%' }}>{t.studio.guideGlossaryTerm}</th>
+                          <th>{t.studio.guideGlossaryMeaning}</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {activeGuide.glossary.map((g) => (
+                          <tr key={g.term}>
+                            <td>
+                              <div className="glossary-term">{g.term}</div>
+                              <div className="glossary-vi">{g.vi}</div>
+                            </td>
+                            <td className="glossary-desc">{g.explanation}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </section>
+
+                {activeLecture.readings.length > 0 && (
+                  <section className="guide-section">
+                    <h2 className="lesson-section-title">{t.studio.guideReadingsTitle}</h2>
+                    <div className="reading-rows">
+                      {activeLecture.readings.map((r) => {
+                        const viSummary = activeGuide.readingSummaries[r.id];
+                        return (
+                          <div key={r.id} className="reading-row reading-row--guide">
+                            <div className="reading-row__body">
+                              <div className="reading-row__title">{r.title}</div>
+                              <div className="reading-row__meta">
+                                {r.authors} · {r.venue}
+                              </div>
+                              {viSummary && (
+                                <div className="reading-row__summary">{viSummary}</div>
+                              )}
+                            </div>
+                            <div className="reading-row__actions">
+                              {r.inlinePdfUrl && (
+                                <button
+                                  type="button"
+                                  className="pill-action"
+                                  onClick={() => handleSelectReadingPdf(r)}
+                                >
+                                  <FileText size={12} />
+                                  {t.studio.readPdfInApp}
+                                </button>
+                              )}
+                              {r.htmlUrl && (
+                                <a
+                                  href={r.htmlUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="btn btn--sm"
+                                >
+                                  {t.studio.openHtml}
+                                </a>
+                              )}
+                              {r.translateUrl && (
+                                <a
+                                  href={r.translateUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="pill-action pill-action--quiet"
+                                >
+                                  <Languages size={12} />
+                                  {t.studio.translateVi}
+                                </a>
+                              )}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </section>
+                )}
+
+                <aside className="guide-tip">
+                  <strong>{t.studio.guideTipTitle}</strong>
+                  <p>{t.studio.guideTipBody}</p>
+                </aside>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Stage 3 (On-demand): Full Slide PDF with single slim toolbar */}
         {stage === 'slides' && (
           <div className="studio-doc-stage">
             {activeLecture.slidesUrl ? (
               <PdfViewer
                 url={activeLecture.slidesUrl}
                 label={`${activeLecture.code} · ${t.studio.subSlide}`}
+                translateUrl="https://translate.google.com/?sl=en&tl=vi&op=docs"
+                translateLabel={t.studio.translateVi}
+                translateTitle={t.studio.translateSlidesTitle}
                 leftSlot={
                   <div className="doc-toolbar-left-slot">
                     {railCollapsed && (
@@ -630,7 +845,7 @@ export function LectureStudio({
           </div>
         )}
 
-        {/* Stage 3 (On-demand): Full Paper Reader PDF with single slim toolbar */}
+        {/* Stage 4 (On-demand): Full Paper Reader PDF with single slim toolbar */}
         {stage === 'paper' && (
           <div className="studio-doc-stage">
             {activePaper?.inlinePdfUrl ? (
@@ -638,6 +853,9 @@ export function LectureStudio({
                 url={activePaper.inlinePdfUrl}
                 label={`${activePaper.authors} — ${activePaper.title}`}
                 hideTitle
+                translateUrl={activePaper.translateUrl}
+                translateLabel={t.studio.translateVi}
+                translateTitle={activePaper.htmlUrl ? 'Google Translate arXiv HTML' : 'Google Translate'}
                 leftSlot={
                   <div className="doc-toolbar-left-slot">
                     {railCollapsed && (

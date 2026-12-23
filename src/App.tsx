@@ -163,6 +163,7 @@ export function App() {
               paperVideoNotes: { ...prev.paperVideoNotes, [id]: text },
             }))
           }
+          lang={lang}
           t={t}
         />
       )}

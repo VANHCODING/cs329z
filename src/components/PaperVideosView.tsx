@@ -9,6 +9,7 @@ import {
   Video,
 } from 'lucide-react';
 import { PAPER_VIDEO_TOPICS, PAPER_VIDEOS } from '../data/paperVideos';
+import { Lang } from '../types/course';
 import { Translations } from '../i18n/translations';
 import { VideoPlayer } from './VideoPlayer';
 
@@ -19,6 +20,7 @@ interface PaperVideosViewProps {
   onToggleWatched: (id: string) => void;
   videoNotes: Record<string, string>;
   onUpdateVideoNote: (id: string, text: string) => void;
+  lang: Lang;
   t: Translations;
 }
 
@@ -29,6 +31,7 @@ export function PaperVideosView({
   onToggleWatched,
   videoNotes,
   onUpdateVideoNote,
+  lang,
   t,
 }: PaperVideosViewProps) {
   const [query, setQuery] = useState('');
@@ -68,6 +71,7 @@ export function PaperVideosView({
             source={selected.source}
             mediaId={selected.mediaId}
             watchUrl={selected.watchUrl}
+            lang={lang}
             t={t.video}
           />
         </div>

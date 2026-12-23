@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ExternalLink, Play } from 'lucide-react';
+import { Lang } from '../types/course';
 import { Translations } from '../i18n/translations';
 
 interface VideoPlayerProps {
@@ -9,6 +10,7 @@ interface VideoPlayerProps {
   watchUrl: string;
   duration?: string;
   embedBlocked?: boolean;
+  lang: Lang;
   t: Translations['video'];
 }
 
@@ -19,6 +21,7 @@ export function VideoPlayer({
   watchUrl,
   duration,
   embedBlocked = false,
+  lang,
   t,
 }: VideoPlayerProps) {
   const [forceEmbed, setForceEmbed] = useState(false);
@@ -30,7 +33,7 @@ export function VideoPlayer({
   const embedUrl =
     source === 'gdrive'
       ? `https://drive.google.com/file/d/${mediaId}/preview`
-      : `https://www.youtube-nocookie.com/embed/${mediaId}?rel=0&modestbranding=1`;
+      : `https://www.youtube-nocookie.com/embed/${mediaId}?rel=0&modestbranding=1&cc_load_policy=1&cc_lang_pref=${lang}&hl=${lang}`;
 
   const posterUrl =
     source === 'youtube' ? `https://i.ytimg.com/vi/${mediaId}/hqdefault.jpg` : null;
@@ -91,7 +94,7 @@ export function VideoPlayer({
         ) : (
           <div className="video-stage">
             <iframe
-              key={`${source}-${mediaId}`}
+              key={`${source}-${mediaId}-${lang}`}
               src={embedUrl}
               title={title}
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
@@ -103,6 +106,10 @@ export function VideoPlayer({
 
       {embedBlocked && forceEmbed && (
         <div className="video-hint">{t.inlineBlockedWarning}</div>
+      )}
+
+      {!embedBlocked && source === 'youtube' && lang === 'vi' && t.subtitleHintVi && (
+        <div className="video-cc-tip">{t.subtitleHintVi}</div>
       )}
 
       <div className="video-caption">

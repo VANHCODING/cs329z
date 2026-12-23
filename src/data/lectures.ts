@@ -12,6 +12,20 @@ export function getReadingInlinePdfUrl(url: string): string | undefined {
   return undefined;
 }
 
+export function getReadingHtmlUrl(url: string): string | undefined {
+  const arxivMatch = url.match(/^https:\/\/arxiv\.org\/abs\/([^/?#]+)/);
+  if (arxivMatch) {
+    return `https://arxiv.org/html/${arxivMatch[1]}`;
+  }
+  return undefined;
+}
+
+export function getReadingTranslateUrl(url: string): string {
+  const htmlUrl = getReadingHtmlUrl(url);
+  const target = htmlUrl || url;
+  return `https://translate.google.com/translate?sl=en&tl=vi&u=${encodeURIComponent(target)}`;
+}
+
 function reading(
   id: string,
   authors: string,
@@ -27,6 +41,8 @@ function reading(
     venue,
     url,
     inlinePdfUrl: getReadingInlinePdfUrl(url),
+    htmlUrl: getReadingHtmlUrl(url),
+    translateUrl: getReadingTranslateUrl(url),
     isAdditional,
   };
 }

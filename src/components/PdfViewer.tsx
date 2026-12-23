@@ -3,6 +3,7 @@ import {
   Download,
   ExternalLink,
   FileText,
+  Languages,
   Maximize2,
   Minimize2,
   RefreshCw,
@@ -15,6 +16,9 @@ interface PdfViewerProps {
   corsBlobMode?: boolean;
   leftSlot?: React.ReactNode;
   hideTitle?: boolean;
+  translateUrl?: string;
+  translateLabel?: string;
+  translateTitle?: string;
   t: Translations['pdf'];
 }
 
@@ -26,6 +30,9 @@ export function PdfViewer({
   corsBlobMode = false,
   leftSlot,
   hideTitle = false,
+  translateUrl,
+  translateLabel = 'Dịch VI',
+  translateTitle,
   t,
 }: PdfViewerProps) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -184,6 +191,19 @@ export function PdfViewer({
               {t.engineGoogle}
             </button>
           </div>
+
+          {translateUrl && (
+            <a
+              href={translateUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn--sm"
+              title={translateTitle || translateLabel}
+            >
+              <Languages size={13} />
+              <span>{translateLabel}</span>
+            </a>
+          )}
 
           <button
             type="button"
