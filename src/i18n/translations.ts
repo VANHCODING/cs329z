@@ -26,15 +26,12 @@ export interface Translations {
     prevLecture: string;
     nextLecture: string;
     subVideo: string;
-    subGuide: string;
     subSlide: string;
     subPapers: (n: number) => string;
     subNotes: string;
     backToVideo: string;
     openSlideRowLabel: string;
     openSlideRowAction: string;
-    openGuideRowLabel: string;
-    openGuideRowAction: string;
     readingsTitle: string;
     requiredReadings: string;
     additionalReadings: string;
@@ -46,10 +43,8 @@ export interface Translations {
     guideGlossaryTitle: string;
     guideGlossaryTerm: string;
     guideGlossaryMeaning: string;
-    guideReadingsTitle: string;
     guideTipTitle: string;
     guideTipBody: string;
-    guideSlideLink: string;
     openExternal: string;
     noReadings: string;
     noSlidesTitle: string;
@@ -213,15 +208,12 @@ export const TRANSLATIONS: Record<Lang, Translations> = {
       prevLecture: 'Bài trước',
       nextLecture: 'Bài tiếp theo',
       subVideo: 'Video bài giảng',
-      subGuide: 'Tóm tắt tiếng Việt',
       subSlide: 'Slide bài giảng',
       subPapers: (n) => `Bài báo (${n})`,
       subNotes: 'Ghi chú',
       backToVideo: 'Video bài giảng',
       openSlideRowLabel: 'Slide bài giảng (PDF)',
       openSlideRowAction: 'Mở trong web',
-      openGuideRowLabel: 'Tóm tắt tiếng Việt & Thuật ngữ',
-      openGuideRowAction: 'Đọc trước 2 phút',
       readingsTitle: 'Tài liệu đọc',
       requiredReadings: 'Bắt buộc',
       additionalReadings: 'Đọc thêm',
@@ -233,11 +225,9 @@ export const TRANSLATIONS: Record<Lang, Translations> = {
       guideGlossaryTitle: 'Thuật ngữ chuyên ngành buổi học',
       guideGlossaryTerm: 'Thuật ngữ gốc',
       guideGlossaryMeaning: 'Nghĩa & giải thích ngắn',
-      guideReadingsTitle: 'Tóm tắt nhanh tài liệu đọc',
       guideTipTitle: 'Mẹo học song ngữ Anh – Việt mượt nhất',
       guideTipBody:
         'Với bài báo arXiv, bấm "Dịch VI" để mở bản HTML đã dịch sang tiếng Việt (giữ nguyên công thức & hình ảnh). Với file Slide PDF trên máy, có thể kéo thả vào Google Translate Documents hoặc dùng extension Chrome miễn phí Immersive Translate để hiển thị phụ đề song ngữ Anh–Việt đồng thời trên YouTube và dịch song ngữ PDF 2 cột.',
-      guideSlideLink: 'Mở Slide PDF',
       openExternal: 'Mở trang gốc',
       noReadings: 'Buổi học này không có tài liệu đọc bắt buộc.',
       noSlidesTitle: 'Buổi học này không có slide PDF',
@@ -400,15 +390,12 @@ export const TRANSLATIONS: Record<Lang, Translations> = {
       prevLecture: 'Previous',
       nextLecture: 'Next lesson',
       subVideo: 'Lecture video',
-      subGuide: 'Vietnamese summary',
       subSlide: 'Lecture slides',
       subPapers: (n) => `Papers (${n})`,
       subNotes: 'Notes',
       backToVideo: 'Lecture video',
       openSlideRowLabel: 'Lecture slides (PDF)',
       openSlideRowAction: 'Open in app',
-      openGuideRowLabel: 'Vietnamese summary & Glossary',
-      openGuideRowAction: '2-min read',
       readingsTitle: 'Readings',
       requiredReadings: 'Required',
       additionalReadings: 'Additional',
@@ -420,11 +407,9 @@ export const TRANSLATIONS: Record<Lang, Translations> = {
       guideGlossaryTitle: 'Key technical glossary (EN → VI)',
       guideGlossaryTerm: 'Term',
       guideGlossaryMeaning: 'Vietnamese meaning & note',
-      guideReadingsTitle: 'Quick Vietnamese reading summaries',
       guideTipTitle: 'Bilingual study tip',
       guideTipBody:
         'Use "Translate VI" on arXiv papers to read the Google-translated HTML version. For static Stanford slide PDFs, drop the downloaded PDF into Google Translate Documents or try the free Immersive Translate browser extension for dual-language EN–VI YouTube subtitles and PDF translation.',
-      guideSlideLink: 'Open Slide PDF',
       openExternal: 'Open source',
       noReadings: 'No required readings listed for this session.',
       noSlidesTitle: 'No slide deck published for this session',

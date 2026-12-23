@@ -1,7 +1,7 @@
 export type Lang = 'vi' | 'en';
 export type Theme = 'light' | 'dark';
 export type AppView = 'lectures' | 'paper-videos' | 'assignments' | 'project' | 'logistics';
-export type LectureStage = 'video' | 'guide' | 'slides' | 'paper' | 'notes';
+export type LectureStage = 'video' | 'slides' | 'paper' | 'notes';
 
 export interface Speaker {
   name: string;
