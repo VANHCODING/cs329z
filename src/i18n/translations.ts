@@ -21,17 +21,18 @@ export interface Translations {
     viewFullSchedule: string;
     fullScheduleTitle: string;
     fullScheduleSubtitle: string;
-    layoutSplit: string;
-    layoutVideo: string;
-    layoutSlides: string;
-    swapPanes: string;
     markDone: string;
     completed: string;
     prevLecture: string;
     nextLecture: string;
-    tabSlides: string;
-    tabPaper: string;
-    tabNotes: string;
+    subVideo: string;
+    subSlide: string;
+    subPapers: (n: number) => string;
+    subNotes: string;
+    backToVideo: string;
+    openSlideBtn: string;
+    openPapersBtn: (n: number) => string;
+    openNotesBtn: string;
     readingsTitle: string;
     requiredReadings: string;
     additionalReadings: string;
@@ -59,8 +60,7 @@ export interface Translations {
     firesideBadge: string;
     slideBadge: string;
     codeBadge: string;
-    videoBadgeInline: string;
-    videoBadgeMini: string;
+    videoBadge: string;
     weekLabel: (w: number) => string;
     noMatchingLectures: string;
     clearFilters: string;
@@ -194,17 +194,18 @@ export const TRANSLATIONS: Record<Lang, Translations> = {
       viewFullSchedule: 'Xem toàn bộ lịch học (11 tuần)',
       fullScheduleTitle: 'Lịch học toàn khóa CS 329Z — Fall 2026',
       fullScheduleSubtitle: 'Thứ Hai & Thứ Tư, 13:30–14:50 (PT), Skilling Auditorium. Chọn một buổi để mở thẳng trong Studio.',
-      layoutSplit: 'Song song',
-      layoutVideo: 'Chỉ Video',
-      layoutSlides: 'Chỉ Slide',
-      swapPanes: 'Đổi bên',
       markDone: 'Đánh dấu đã học',
       completed: 'Đã hoàn thành',
       prevLecture: 'Bài trước',
       nextLecture: 'Bài tiếp',
-      tabSlides: 'Slide bài giảng',
-      tabPaper: 'Đọc bài báo',
-      tabNotes: 'Ghi chú',
+      subVideo: 'Video bài giảng',
+      subSlide: 'Slide bài giảng (PDF)',
+      subPapers: (n) => `Bài báo PDF (${n})`,
+      subNotes: 'Ghi chú',
+      backToVideo: 'Quay lại Video bài giảng',
+      openSlideBtn: 'Mở Slide bài giảng (PDF)',
+      openPapersBtn: (n) => `Đọc bài báo PDF (${n})`,
+      openNotesBtn: 'Ghi chú bài giảng',
       readingsTitle: 'Tài liệu đọc',
       requiredReadings: 'Bắt buộc',
       additionalReadings: 'Đọc thêm',
@@ -232,8 +233,7 @@ export const TRANSLATIONS: Record<Lang, Translations> = {
       firesideBadge: 'Fireside',
       slideBadge: 'Slide',
       codeBadge: 'Code',
-      videoBadgeInline: 'Phát trực tiếp',
-      videoBadgeMini: 'Cửa sổ nổi',
+      videoBadge: 'Video',
       weekLabel: (w) => `Tuần ${w}`,
       noMatchingLectures: 'Không có buổi học nào khớp bộ lọc.',
       clearFilters: 'Xóa bộ lọc',
@@ -241,7 +241,7 @@ export const TRANSLATIONS: Record<Lang, Translations> = {
     video: {
       blockedTitle: 'Stanford Online giới hạn nhúng iframe cho buổi này',
       blockedDesc:
-        'Chỉ riêng Bài 1 và Bài 2 bị Stanford Online đặt cờ playableInEmbed=false trên YouTube. Bài 3–19 và toàn bộ 14 Paper Videos (bao gồm cả video Google Drive) đều phát trực tiếp ngay trong web. Slide PDF của buổi này vẫn đang mở sẵn ở khung bên cạnh.',
+        'Chỉ riêng Bài 1 và Bài 2 bị Stanford Online đặt cờ playableInEmbed=false trên YouTube. Bài 3–19 và toàn bộ 14 Paper Videos (bao gồm cả video Google Drive) đều phát trực tiếp ngay trong web. Bạn có thể nhấn "Slide bài giảng (PDF)" ở thanh bên hoặc nút bên dưới để mở slide ngay trong web.',
       openMiniWindow: 'Mở cửa sổ nổi',
       tryInlineEmbed: 'Thử nhúng trực tiếp',
       backToCard: 'Quay lại thẻ thông tin',
@@ -366,17 +366,18 @@ export const TRANSLATIONS: Record<Lang, Translations> = {
       viewFullSchedule: 'View full 11-week schedule',
       fullScheduleTitle: 'CS 329Z Full Schedule — Fall 2026',
       fullScheduleSubtitle: 'Mondays & Wednesdays, 1:30–2:50 p.m. PT, Skilling Auditorium. Click any lecture to open it in the Studio.',
-      layoutSplit: 'Split view',
-      layoutVideo: 'Video only',
-      layoutSlides: 'Slides only',
-      swapPanes: 'Swap panes',
       markDone: 'Mark complete',
       completed: 'Completed',
       prevLecture: 'Previous',
       nextLecture: 'Next',
-      tabSlides: 'Slides',
-      tabPaper: 'Paper Reader',
-      tabNotes: 'Notes',
+      subVideo: 'Lecture video',
+      subSlide: 'Lecture slides (PDF)',
+      subPapers: (n) => `Papers PDF (${n})`,
+      subNotes: 'Notes',
+      backToVideo: 'Back to lecture video',
+      openSlideBtn: 'Open Lecture Slides (PDF)',
+      openPapersBtn: (n) => `Read Papers PDF (${n})`,
+      openNotesBtn: 'Lecture Notes',
       readingsTitle: 'Readings',
       requiredReadings: 'Required',
       additionalReadings: 'Additional',
@@ -404,8 +405,7 @@ export const TRANSLATIONS: Record<Lang, Translations> = {
       firesideBadge: 'Fireside',
       slideBadge: 'Slides',
       codeBadge: 'Code',
-      videoBadgeInline: 'Inline',
-      videoBadgeMini: 'Mini-window',
+      videoBadge: 'Video',
       weekLabel: (w) => `Week ${w}`,
       noMatchingLectures: 'No lectures match your current filter.',
       clearFilters: 'Clear filters',
@@ -413,7 +413,7 @@ export const TRANSLATIONS: Record<Lang, Translations> = {
     video: {
       blockedTitle: 'Embedding disabled by Stanford Online for this lecture',
       blockedDesc:
-        'Only Lectures 1 and 2 have playableInEmbed=false set on YouTube by Stanford Online. Lectures 3–19 and all 14 Student Paper Videos (including the Google Drive talk) play directly inline. Slide PDFs for this lecture remain embedded right beside this pane.',
+        'Only Lectures 1 and 2 have playableInEmbed=false set on YouTube by Stanford Online. Lectures 3–19 and all 14 Student Paper Videos (including the Google Drive talk) play directly inline. Click "Lecture slides (PDF)" in the sidebar or below the video to open the slides inline.',
       openMiniWindow: 'Open Mini-window',
       tryInlineEmbed: 'Try direct embed',
       backToCard: 'Back to info card',

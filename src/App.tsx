@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { AppView, Lang, RightPaneTab, StudyState, Theme } from './types/course';
+import { AppView, Lang, LectureStage, StudyState, Theme } from './types/course';
 import { LECTURES } from './data/lectures';
 import { PAPER_VIDEOS } from './data/paperVideos';
 import { TRANSLATIONS } from './i18n/translations';
@@ -28,7 +28,7 @@ export function App() {
   const [study, setStudy] = useLocalStorage<StudyState>('cs329z_study', INITIAL_STUDY_STATE);
 
   const [activePaperReadingId, setActivePaperReadingId] = useState<string | null>(null);
-  const [rightTab, setRightTab] = useState<RightPaneTab>('slides');
+  const [lectureStage, setLectureStage] = useState<LectureStage>('video');
   const [selectedPaperVideoId, setSelectedPaperVideoId] = useState<string>(PAPER_VIDEOS[0].id);
   const [selectedAssignmentId, setSelectedAssignmentId] = useState<string>('hw1');
   const [searchOpen, setSearchOpen] = useState(false);
@@ -56,16 +56,20 @@ export function App() {
   }, []);
 
   const handleSelectLecture = (lectureId: string) => {
-    const lec = LECTURES.find((l) => l.id === lectureId);
     setStudy((prev) => ({ ...prev, lastLectureId: lectureId }));
     setActivePaperReadingId(null);
+    setLectureStage('video');
+    setView('lectures');
+  };
 
-    if (lec && !lec.slidesUrl) {
-      const hasInline = lec.readings.some((r) => Boolean(r.inlinePdfUrl));
-      setRightTab(hasInline ? 'paper' : 'notes');
-    } else {
-      setRightTab('slides');
-    }
+  const handleOpenLectureStage = (lectureId: string, stage: LectureStage) => {
+    setStudy((prev) => {
+      if (prev.lastLectureId !== lectureId) {
+        setActivePaperReadingId(null);
+      }
+      return { ...prev, lastLectureId: lectureId };
+    });
+    setLectureStage(stage);
     setView('lectures');
   };
 
@@ -75,10 +79,10 @@ export function App() {
     setStudy((prev) => ({ ...prev, lastLectureId: lectureId }));
     if (reading?.inlinePdfUrl) {
       setActivePaperReadingId(readingId);
-      setRightTab('paper');
+      setLectureStage('paper');
     } else {
       setActivePaperReadingId(null);
-      setRightTab(lec?.slidesUrl ? 'slides' : 'notes');
+      setLectureStage('video');
     }
     setView('lectures');
   };
@@ -108,10 +112,11 @@ export function App() {
         <LectureStudio
           activeLectureId={study.lastLectureId}
           onSelectLecture={handleSelectLecture}
+          onOpenLectureStage={handleOpenLectureStage}
           activePaperReadingId={activePaperReadingId}
           onSelectPaperReading={setActivePaperReadingId}
-          rightTab={rightTab}
-          onRightTabChange={setRightTab}
+          stage={lectureStage}
+          onStageChange={setLectureStage}
           completedLectures={study.completedLectures}
           onToggleLectureComplete={(id) =>
             setStudy((prev) => ({
