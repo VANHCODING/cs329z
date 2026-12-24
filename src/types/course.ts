@@ -15,12 +15,13 @@ export interface Reading {
   venue: string;
   url: string;
   inlinePdfUrl?: string;
-  htmlUrl?: string;
-  translateUrl?: string;
   isAdditional?: boolean;
 }
 
 export interface GlossaryTerm {
+  short: string;
+  example: string;
+  exampleEn: string;
   term: string;
   vi: string;
   explanation: string;
@@ -28,6 +29,11 @@ export interface GlossaryTerm {
 }
 
 export interface LectureGuideSection {
+  branch: string;
+  branchEn: string;
+  terms: string[];
+  application: string;
+  applicationEn: string;
   heading: string;
   headingEn: string;
   pointsEn: string[];
@@ -35,6 +41,8 @@ export interface LectureGuideSection {
 }
 
 export interface LectureGuideVi {
+  topic: string;
+  topicEn: string;
   titleVi: string;
   summaryVi: string;
   keyTakeaways: LectureGuideSection[];

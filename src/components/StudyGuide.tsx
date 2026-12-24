@@ -1,8 +1,10 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  ArrowRight, Bookmark, BookOpen, BookOpenCheck, BrainCircuit, Check, ChevronDown,
-  ChevronLeft, ChevronRight, GalleryVerticalEnd, Layers, List, ListTree, RotateCcw, Search, X,
+  ArrowRight, Bookmark, BrainCircuit, Check, ChevronDown, Lightbulb,
+  ChevronLeft, ChevronRight, GalleryVerticalEnd, List, RotateCcw, Search, X,
 } from 'lucide-react';
+import { ConceptText } from './ConceptText';
+import { MindMap } from './MindMap';
 import { LECTURE_GUIDES_VI } from '../data/lectureGuidesVi';
 import { SCENARIOS } from '../data/scenarios';
 import { allTerms, Entry, GuideTarget, normalize, lessonTitle, Panel } from '../data/study';
@@ -36,28 +38,27 @@ function SaveTerm({ entry, saved, toggle, lang }: Omit<TermsProps, 'entries'> & 
   );
 }
 
-function TermPreview({ onAll, ...props }: TermsProps & { onAll: () => void }) {
-  const { entries, lang } = props;
-  const vi = lang === 'vi';
+function Definition({entry, close, ...props}: TermsProps & { entry: Entry; close: () => void }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => { dialog.current?.showModal(); }, []);
+  const vi = props.lang === 'vi';
   return (
-    <aside className="term-preview">
-      <h2><BookOpen size={20} />{vi ? 'Thuật ngữ trọng tâm' : 'Key terms'}</h2>
-      {entries.slice(0, 5).map(entry => (
-        <div className="preview-row" key={entry.key}>
-          <details>
-            <summary>
-              <strong>{entry.term}<ChevronDown size={14} /></strong>
-              <span>{entry.vi}</span>
-            </summary>
-            <p>{vi ? entry.explanation : entry.explanationEn}</p>
-          </details>
+    <dialog className="word-dialog" ref={dialog} onClose={close} aria-labelledby="word-title"
+      onClick={e => { if (e.target === e.currentTarget) dialog.current?.close(); }}>
+      <article>
+        <div className="word-head">
+          <h2 id="word-title">{entry.term}</h2>
           <SaveTerm {...props} entry={entry} />
+          <button className="ghost-btn" onClick={() => dialog.current?.close()} aria-label={vi ? 'Đóng' : 'Close'}><X size={20} /></button>
         </div>
-      ))}
-      <button className="preview-more" onClick={onAll}>
-        {vi ? 'Xem tất cả thuật ngữ' : 'View all terms'} <ArrowRight size={16} />
-      </button>
-    </aside>
+        <strong>{entry.vi}</strong>
+        <p>{vi ? entry.explanation : entry.explanationEn}</p>
+        <div className="worked">
+          <b><Lightbulb size={17} />{vi ? 'Ví dụ' : 'Example'}</b>
+          <p>{vi ? entry.example : entry.exampleEn}</p>
+        </div>
+      </article>
+    </dialog>
   );
 }
 
@@ -76,7 +77,7 @@ function Flashcards({ entries, ...props }: TermsProps) {
         <SaveTerm {...props} entry={entry} />
         <button className="deck-face" aria-expanded={revealed} onClick={() => setRevealed(!revealed)}>
           <strong>{entry.term}</strong>
-          {revealed && <><b>{entry.vi}</b><span>{vi ? entry.explanation : entry.explanationEn}</span></>}
+          {revealed && <><b>{entry.vi}</b><span>{vi ? entry.explanation : entry.explanationEn}</span><em>{vi ? entry.example : entry.exampleEn}</em></>}
           <small><RotateCcw size={14} />{revealed ? (vi ? 'Ẩn nghĩa' : 'Hide meaning') : (vi ? 'Lật thẻ để xem nghĩa' : 'Reveal meaning')}</small>
         </button>
       </div>
@@ -89,14 +90,14 @@ function Flashcards({ entries, ...props }: TermsProps) {
   );
 }
 
-function Dictionary({ initialTerm, onOpen, ...props }: TermsProps & {
-  initialTerm?: string;
+function Dictionary({ onOpen, onTerm, ...props }: TermsProps & {
+  onTerm: (entry: Entry) => void;
   onOpen: (id: string) => void;
 }) {
   const { lang, entries, saved } = props;
   const vi = lang === 'vi';
   const [scope, setScope] = useState('lesson');
-  const [query, setQuery] = useState(initialTerm ?? '');
+  const [query, setQuery] = useState('');
   const [cards, setCards] = useState(false);
   const pool = scope === 'lesson' ? entries : scope === 'saved' ? allTerms.filter(e => saved.includes(e.key)) : allTerms;
   const q = normalize(query);
@@ -139,9 +140,12 @@ function Dictionary({ initialTerm, onOpen, ...props }: TermsProps & {
         <dl className="term-list">
           {filtered.map(e => (
             <div key={e.key}>
-              <dt><strong>{e.term}</strong><span>{e.vi}</span></dt>
+              <dt><button className="term-name" aria-haspopup="dialog" onClick={() => onTerm(e)}><strong>{e.term}</strong><span>{e.vi}</span></button></dt>
               <dd>
                 {vi ? e.explanation : e.explanationEn}
+                <button className="text-link" aria-haspopup="dialog" onClick={() => onTerm(e)}>
+                  <Lightbulb size={15} />{vi ? 'Xem ví dụ' : 'View example'}
+                </button>
                 {scope !== 'lesson' && <button className="text-link" onClick={() => onOpen(e.lecture.id)}>
                   {e.lecture.code} · {lessonTitle(e.lecture, lang)} <ArrowRight size={13} />
                 </button>}
@@ -224,29 +228,44 @@ export function StudyGuide({ lecture, lang, target, onChange, onSelectLecture, c
   const guide = LECTURE_GUIDES_VI[lecture.id];
   const entries = useMemo(() => allTerms.filter(e => e.lecture === lecture), [lecture]);
   const [saved, setSaved] = useLocalStorage<string[]>('cs329z_saved_terms', []);
+  const [word, setWord] = useState<Entry | null>(null);
+  const steps = useRef<HTMLOListElement>(null);
   const [folded, setFolded] = useState<number[]>([]);
   const toggle = (key: string) => setSaved(prev => prev.includes(key) ? prev.filter(k => k !== key) : [...prev, key]);
   const termProps = { entries, lang, saved, toggle };
   const vi = lang === 'vi';
-  const panels: {id: Panel; label: string; icon: typeof BookOpen; count?: number}[] = [
-    {id: 'overview', label: vi ? 'Tổng quan' : 'Overview', icon: ListTree},
-    {id: 'terms', label: vi ? 'Thuật ngữ' : 'Glossary', icon: Layers, count: entries.length},
-    {id: 'practice', label: vi ? 'Tự kiểm tra' : 'Self-check', icon: BrainCircuit},
-    {id: 'readings', label: vi ? 'Tài liệu đọc' : 'Readings', icon: BookOpenCheck, count: lecture.readings.length},
+  const panels: {id: Panel; label: string}[] = [
+    {id: 'overview', label: vi ? 'Bài học' : 'Lesson'},
+    {id: 'terms', label: vi ? 'Thuật ngữ' : 'Terms'},
+    {id: 'readings', label: vi ? 'Tài liệu' : 'Readings'},
+    {id: 'practice', label: vi ? 'Ôn tập' : 'Review'},
   ];
+  useEffect(() => {
+    setWord(entries.find(e => e.term === target.term) ?? null);
+  }, [target, entries]);
+  const goToSection = (i: number) => {
+    setFolded(prev => prev.filter(n => n !== i));
+    requestAnimationFrame(() => {
+      const el = steps.current?.children[i];
+      el?.querySelector<HTMLButtonElement>('h3 button')?.focus({preventScroll: true});
+      el?.scrollIntoView({block: 'start'});
+    });
+  };
   return (
     <>
       <nav className="study-tabs" aria-label={vi ? 'Nội dung bài học' : 'Lesson sections'}>
         {panels.map(p => (
           <button key={p.id} aria-pressed={target.panel === p.id}
-            onClick={() => onChange({ panel: p.id })}>
-            <p.icon size={18} />{p.label}{p.count !== undefined && <span>{p.count}</span>}
-          </button>
+            onClick={() => onChange({ panel: p.id })}>{p.label}</button>
         ))}
       </nav>
-
+      {word && <Definition {...termProps} entry={word} close={() => {
+        setWord(null);
+        if (target.term) onChange({panel: target.panel});
+      }} />}
       {target.panel === 'overview' && (
-        <div className="study-overview">
+        <>
+          <MindMap guide={guide} entries={entries} lang={lang} onTerm={setWord} onSection={goToSection} />
           <article className="path">
             <div className="section-line">
               <h2>{vi ? 'Mạch kiến thức & ý chính' : 'Learning path & key ideas'}</h2>
@@ -255,10 +274,10 @@ export function StudyGuide({ lecture, lang, target, onChange, onSelectLecture, c
                 <ChevronDown size={14} className={folded.length ? '' : 'up'} />
               </button>
             </div>
-            <p className="lead">{vi ? guide.summaryVi : lecture.description}</p>
-            <ol className="path-steps">
+            <p className="lead"><ConceptText text={vi ? guide.summaryVi : lecture.description} onTerm={setWord} /></p>
+            <ol className="path-steps" ref={steps}>
               {guide.keyTakeaways.map((section, i) => (
-                <li key={section.heading}>
+                <li key={section.heading} className={'arm-' + i}>
                   <h3>
                     <button aria-expanded={!folded.includes(i)} onClick={() => setFolded(prev =>
                       prev.includes(i) ? prev.filter(n => n !== i) : [...prev, i])}>
@@ -266,26 +285,27 @@ export function StudyGuide({ lecture, lang, target, onChange, onSelectLecture, c
                       <ChevronDown size={17} />
                     </button>
                   </h3>
-                  {!folded.includes(i) && <ul>
-                    {(vi ? section.points : section.pointsEn).map(point => <li key={point}>{point}</li>)}
-                  </ul>}
+                  {!folded.includes(i) && <>
+                    <ul>
+                      {(vi ? section.points : section.pointsEn).map(point =>
+                        <li key={point}><ConceptText text={point} onTerm={setWord} /></li>)}
+                    </ul>
+                    <div className="worked">
+                      <b><Lightbulb size={17} />{vi ? 'Vận dụng' : 'In practice'}</b>
+                      <p><ConceptText text={vi ? section.application : section.applicationEn} onTerm={setWord} /></p>
+                    </div>
+                  </>}
                 </li>
               ))}
             </ol>
             <button className="btn practice-link" onClick={() => onChange({panel: 'practice'})}>
-              <BrainCircuit size={18} />{vi ? 'Thử sức với câu hỏi ôn tập' : 'Check your understanding'} <ArrowRight size={16} />
+              <BrainCircuit size={18} />{vi ? 'Tự kiểm tra sau bài học' : 'Check your understanding'} <ArrowRight size={16} />
             </button>
-            <p className="study-source">
-              {vi ? 'Nội dung hỗ trợ tự học. Đối chiếu với ' : 'Independent study notes. Refer to the '}
-              <a href="https://cs329z.stanford.edu/" target="_blank" rel="noreferrer">
-                {vi ? 'tài liệu gốc của Stanford' : 'Stanford course materials'}
-              </a>.
-            </p>
+            <p className="study-source">{vi ? 'Hướng dẫn tự học dựa trên giáo trình Stanford CS 329Z.' : 'Independent study notes based on Stanford CS 329Z.'}</p>
           </article>
-          <TermPreview {...termProps} onAll={() => onChange({ panel: 'terms' })} />
-        </div>
+        </>
       )}
-      {target.panel === 'terms' && <Dictionary {...termProps} key={target.term} initialTerm={target.term} onOpen={onSelectLecture} />}
+      {target.panel === 'terms' && <Dictionary onTerm={setWord} {...termProps} onOpen={onSelectLecture} />}
       <div hidden={target.panel !== 'practice'}><Practice lecture={lecture} entries={entries} lang={lang} /></div>
       {target.panel === 'readings' && children}
     </>

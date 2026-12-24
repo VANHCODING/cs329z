@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AppView, Lang, LectureStage, StudyState, Theme } from './types/course';
 import type { GuideTarget } from './data/study';
-import { LECTURES } from './data/lectures';
 import { PAPER_VIDEOS } from './data/paperVideos';
 import { TRANSLATIONS } from './i18n/translations';
 import { useLocalStorage } from './hooks/useLocalStorage';
@@ -78,17 +77,10 @@ export function App() {
   };
 
   const handleOpenReading = (lectureId: string, readingId: string) => {
-    const lec = LECTURES.find((l) => l.id === lectureId);
-    const reading = lec?.readings.find((r) => r.id === readingId);
-    setStudy((prev) => ({ ...prev, lastLectureId: lectureId }));
+    setStudy(prev => ({ ...prev, lastLectureId: lectureId }));
     setTarget({ panel: 'readings', reading: readingId });
-    if (reading?.inlinePdfUrl) {
-      setActivePaperReadingId(readingId);
-      setLectureStage('paper');
-    } else {
-      setActivePaperReadingId(null);
-      setLectureStage('video');
-    }
+    setActivePaperReadingId(readingId);
+    setLectureStage('paper');
     setView('lectures');
   };
 

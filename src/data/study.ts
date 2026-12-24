@@ -36,8 +36,8 @@ export const lessonNumber = (lecture: Lecture) => String(lecture.number).padStar
 export const allTerms = LECTURES.flatMap((lecture) =>
   LECTURE_GUIDES_VI[lecture.id].glossary.map((entry) => ({
     ...entry, lecture, key: lecture.id + '/' + entry.term,
-    label: normalize(entry.term + ' ' + entry.vi),
-    definition: normalize(entry.explanation + ' ' + entry.explanationEn),
+    label: normalize(entry.term + ' ' + entry.vi + ' ' + entry.short),
+    definition: normalize([entry.explanation, entry.explanationEn, entry.example, entry.exampleEn].join(' ')),
   }))
 );
 export type Entry = (typeof allTerms)[number];
@@ -48,7 +48,7 @@ export const lectureIndex = LECTURES.map((lecture) => {
     themes[lecture.theme], 'Bài ' + lecture.number, 'Bài ' + lessonNumber(lecture),
     ...lecture.guests?.map(g => g.name) ?? []].join(' '));
   const details = normalize([lecture.description, guide.summaryVi,
-    ...guide.keyTakeaways.flatMap(s => [s.heading, s.headingEn, ...s.points, ...s.pointsEn])].join(' '));
+    ...guide.keyTakeaways.flatMap(s => [s.heading, s.headingEn, s.application, s.applicationEn, ...s.points, ...s.pointsEn])].join(' '));
   const terms = allTerms.filter(e => e.lecture === lecture).map(e => e.label).join(' ');
   return { lecture, title, details, terms };
 });

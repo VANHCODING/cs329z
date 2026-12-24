@@ -1,6 +1,8 @@
 import { Lecture, ScheduleSpecialEvent } from '../types/course';
 
 export function getReadingInlinePdfUrl(url: string): string | undefined {
+  // OpenReview hosts the conference record. The authors also published a PDF on arXiv.
+  if (url === 'https://openreview.net/forum?id=4BjGVZ7Bxn') return 'https://arxiv.org/pdf/2505.02820';
   const arxivMatch = url.match(/^https:\/\/arxiv\.org\/abs\/([^/?#]+)/);
   if (arxivMatch) {
     return `https://arxiv.org/pdf/${arxivMatch[1]}`;
@@ -10,20 +12,6 @@ export function getReadingInlinePdfUrl(url: string): string | undefined {
     return `https://aclanthology.org/${aclMatch[1]}.pdf`;
   }
   return undefined;
-}
-
-export function getReadingHtmlUrl(url: string): string | undefined {
-  const arxivMatch = url.match(/^https:\/\/arxiv\.org\/abs\/([^/?#]+)/);
-  if (arxivMatch) {
-    return `https://arxiv.org/html/${arxivMatch[1]}`;
-  }
-  return undefined;
-}
-
-export function getReadingTranslateUrl(url: string): string {
-  const htmlUrl = getReadingHtmlUrl(url);
-  const target = htmlUrl || url;
-  return `https://translate.google.com/translate?sl=en&tl=vi&u=${encodeURIComponent(target)}`;
 }
 
 function reading(
@@ -41,8 +29,6 @@ function reading(
     venue,
     url,
     inlinePdfUrl: getReadingInlinePdfUrl(url),
-    htmlUrl: getReadingHtmlUrl(url),
-    translateUrl: getReadingTranslateUrl(url),
     isAdditional,
   };
 }

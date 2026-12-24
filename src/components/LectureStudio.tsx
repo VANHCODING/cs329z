@@ -10,7 +10,6 @@ import {
   Download,
   ExternalLink,
   FileText,
-  Languages,
   PanelLeftOpen,
   X,
 } from 'lucide-react';
@@ -24,6 +23,7 @@ import { StudyGuide } from './StudyGuide';
 import { courseDate, GuideTarget, lessonTitle, themeName } from '../data/study';
 import { useLocalStorage } from '../hooks/useLocalStorage';
 import { PdfViewer } from './PdfViewer';
+import { hasWebReader, ReadingViewer } from './ReadingViewer';
 
 interface LectureStudioProps {
   activeLectureId: string;
@@ -101,19 +101,7 @@ export function LectureStudio({
   const prevLecture = activeIndex > 0 ? LECTURES[activeIndex - 1] : null;
   const nextLecture = activeIndex < LECTURES.length - 1 ? LECTURES[activeIndex + 1] : null;
 
-  const inlineReadings = useMemo(
-    () => activeLecture.readings.filter((r) => Boolean(r.inlinePdfUrl)),
-    [activeLecture]
-  );
-
-  const activePaper: Reading | null = useMemo(() => {
-    if (inlineReadings.length === 0) return null;
-    if (activePaperReadingId) {
-      const found = inlineReadings.find((r) => r.id === activePaperReadingId);
-      if (found) return found;
-    }
-    return inlineReadings[0];
-  }, [inlineReadings, activePaperReadingId]);
+  const activePaper = activeLecture.readings.find(r => r.id === activePaperReadingId) ?? activeLecture.readings[0];
 
   useEffect(() => {
     if (stage !== 'video') return;
@@ -140,8 +128,7 @@ export function LectureStudio({
     });
   };
 
-  const handleSelectReadingPdf = (reading: Reading) => {
-    if (!reading.inlinePdfUrl) return;
+  const selectReading = (reading: Reading) => {
     onChangeTarget({ panel: 'readings', reading: reading.id });
     onSelectPaperReading(reading.id);
     onStageChange('paper');
@@ -220,48 +207,12 @@ export function LectureStudio({
               )}
             </div>
             <div className="reading-row__actions">
-              {r.inlinePdfUrl && (
-                <button
-                  type="button"
-                  className="pill-action"
-                  onClick={() => handleSelectReadingPdf(r)}
-                >
-                  <FileText size={12} />
-                  {t.studio.readPdfInApp}
-                </button>
-              )}
-              {r.htmlUrl && (
-                <a
-                  href={r.htmlUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn btn--sm"
-                >
-                  {t.studio.openHtml}
-                </a>
-              )}
-              {r.translateUrl && (
-                <a
-                  href={r.translateUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="pill-action pill-action--quiet"
-                  title={r.htmlUrl ? 'Google Translate arXiv HTML' : 'Google Translate'}
-                >
-                  <Languages size={12} />
-                  {t.studio.translateVi}
-                </a>
-              )}
-              <a
-                href={r.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="ghost-btn ghost-btn--sm"
-                title={t.studio.openExternal}
-                aria-label={t.studio.openExternal}
-              >
-                <ExternalLink size={14} />
-              </a>
+              <button className="pill-action" onClick={() => selectReading(r)}>
+                <FileText size={14} />
+                {r.inlinePdfUrl ? t.studio.readPdfInApp : hasWebReader(r)
+                  ? (lang === 'vi' ? 'Đọc tại đây' : 'Read here')
+                  : (lang === 'vi' ? 'Hướng dẫn đọc' : 'Study notes')}
+              </button>
             </div>
           </div>
         );
@@ -298,9 +249,7 @@ export function LectureStudio({
             <div className="lesson-container">
               <LessonCover
                 key={'cover-' + activeLecture.id} lecture={activeLecture} lang={lang} t={t}
-                prev={prevLecture} next={nextLecture} completed={isCompleted}
-                onComplete={() => onToggleLectureComplete(activeLecture.id)}
-                onStage={onStageChange} onSelect={onSelectLecture}
+                onStage={onStageChange}
                 expand={railCollapsed ? () => setRailCollapsed(false) : undefined}
                 hasNote={Boolean(currentNote.trim())}
               />
@@ -320,7 +269,6 @@ export function LectureStudio({
                       </div>
                       <a
                         href={activeLecture.codeCompanion.repoUrl}
-                        target="_blank"
                         rel="noopener noreferrer"
                         className="text-link"
                       >
@@ -369,6 +317,13 @@ export function LectureStudio({
 
                 {!activeLecture.readings.length && <p className="empty-state">{t.studio.noReadings}</p>}
               </StudyGuide>
+              <div className="lesson-end">
+                <button className="btn mark-complete" aria-pressed={isCompleted}
+                  onClick={() => onToggleLectureComplete(activeLecture.id)}>
+                  {isCompleted ? <CheckCircle2 size={18} /> : <Circle size={18} />}
+                  {isCompleted ? t.studio.completed : t.studio.markDone}
+                </button>
+              </div>
               <nav className="lesson-pager" aria-label="Lesson navigation">
                 {prevLecture ? (
                   <button
@@ -411,9 +366,6 @@ export function LectureStudio({
               <PdfViewer
                 url={activeLecture.slidesUrl}
                 label={`${activeLecture.code} · ${t.studio.subSlide}`}
-                translateUrl="https://translate.google.com/?sl=en&tl=vi&op=docs"
-                translateLabel={t.studio.translateVi}
-                translateTitle={t.studio.translateSlidesTitle}
                 leftSlot={
                   <div className="doc-toolbar-left-slot">
                     {railCollapsed && (
@@ -442,54 +394,13 @@ export function LectureStudio({
           </div>
         )}
 
-        {/* Stage 3 (On-demand): Full Paper Reader PDF with single slim toolbar */}
-        {stage === 'paper' && (
+        {stage === 'paper' && activePaper && (
           <div className="studio-doc-stage">
-            {activePaper?.inlinePdfUrl ? (
-              <PdfViewer
-                url={activePaper.inlinePdfUrl}
-                label={`${activePaper.authors} — ${activePaper.title}`}
-                hideTitle
-                translateUrl={activePaper.translateUrl}
-                translateLabel={t.studio.translateVi}
-                translateTitle={activePaper.htmlUrl ? 'Google Translate arXiv HTML' : 'Google Translate'}
-                leftSlot={
-                  <div className="doc-toolbar-left-slot">
-                    {railCollapsed && (
-                      <button
-                        type="button"
-                        className="ghost-btn ghost-btn--sm"
-                        onClick={() => setRailCollapsed(false)}
-                        aria-label={t.nav.curriculum}
-                      >
-                        <PanelLeftOpen size={15} />
-                      </button>
-                    )}
-                    {backButton}
-                    <span className="doc-toolbar-sep" aria-hidden="true">/</span>
-                    <select
-                      className="doc-toolbar-select"
-                      value={activePaper.id}
-                      onChange={(e) => onSelectPaperReading(e.target.value)}
-                      aria-label={t.studio.paperSelectLabel}
-                    >
-                      {inlineReadings.map((r) => (
-                        <option key={r.id} value={r.id}>
-                          {r.authors} — {r.title}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                }
-                t={t.pdf}
-              />
-            ) : (
-              <div className="empty-state">
-                <div className="empty-state__title">{t.studio.paperEmptyTitle}</div>
-                <p className="empty-state__desc">{t.studio.noReadings}</p>
-                {backButton}
-              </div>
-            )}
+            <ReadingViewer lecture={activeLecture} selected={activePaper}
+              left={backButton} lang={lang} t={t} onSelect={id => {
+                onSelectPaperReading(id);
+                onChangeTarget({panel: 'readings', reading: id});
+              }} />
           </div>
         )}
 

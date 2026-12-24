@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { ExternalLink, ShieldCheck } from 'lucide-react';
+import { CopySource } from './CopySource';
+import { ShieldCheck } from 'lucide-react';
 import {
   COURSE_INFO,
   PROJECT_EXAMPLE_IDEAS,
@@ -65,15 +66,7 @@ export function ProjectView({ lang, t }: ProjectViewProps) {
             {vi ? 'Đề xuất, báo cáo giữa kỳ và báo cáo cuối kỳ đều dùng mẫu ICLR. Phần tài liệu tham khảo không tính vào giới hạn trang.'
               : 'Use the ICLR format for the proposal, midway report and final report. Page limits exclude references.'}
           </p>
-          <a
-            href={COURSE_INFO.iclrTemplateUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn btn--primary btn--sm"
-          >
-            {t.openTemplate}
-            <ExternalLink size={12} />
-          </a>
+          <CopySource lang={lang} url={COURSE_INFO.iclrTemplateUrl} label={t.openTemplate} />
         </article>
 
         <article className="surface-card">
@@ -87,15 +80,7 @@ export function ProjectView({ lang, t }: ProjectViewProps) {
             {vi ? 'Mỗi giai đoạn đều cần khai báo việc sử dụng AI, kể cả khi nhóm không dùng. Nêu rõ vai trò của AI trong việc lên ý tưởng, viết, lập trình và thử nghiệm. Có thể đặt phần khai báo trong phụ lục.'
               : 'Declare any use of generative AI at each stage, even if none. Describe its role in ideation, writing, code and experiments. You may include the statement in an appendix.'}
           </p>
-          <a
-            href={COURSE_INFO.iclrPolicyUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn btn--sm"
-          >
-            {t.openIclrPolicy}
-            <ExternalLink size={12} />
-          </a>
+          <CopySource lang={lang} url={COURSE_INFO.iclrPolicyUrl} label={t.openIclrPolicy} />
         </article>
 
         <article className="surface-card">
@@ -189,25 +174,19 @@ export function ProjectView({ lang, t }: ProjectViewProps) {
         )}
 
         {milestone.id === 'final' && (
-          <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginTop: 14 }}>
-            <a
-              href={COURSE_INFO.aclEthicsUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn btn--sm"
-            >
-              ACL Ethics Guidelines
-              <ExternalLink size={12} />
-            </a>
-            <a
-              href={COURSE_INFO.pnasGuidanceUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn btn--sm"
-            >
-              PNAS Authorship Guidance
-              <ExternalLink size={12} />
-            </a>
+          <div className="project-reading">
+            <details>
+              <summary>{vi ? 'Hướng dẫn đạo đức nghiên cứu của ACL' : 'ACL Ethics Guidelines'}</summary>
+              <iframe src={COURSE_INFO.aclEthicsUrl} loading="lazy" title="ACL Ethics Guidelines" sandbox="allow-scripts allow-same-origin" />
+            </details>
+            <details>
+              <summary>{vi ? 'Cách ghi đóng góp của từng thành viên' : 'How to write an authorship statement'}</summary>
+              <p>{vi
+                ? 'Ví dụ trong một đồ án truy xuất tài liệu, An chuẩn bị tập câu hỏi và chấm đáp án. Bình xây dựng bộ truy xuất và đo độ trễ. Cả hai phân tích các trường hợp sai và viết báo cáo.'
+                : 'In a retrieval project, An prepared the questions and graded answers. Binh built the retriever and measured latency. Both analyzed errors and wrote the report.'}</p>
+              <p>{vi ? 'Đây là ví dụ tự soạn. Liên kết PNAS trong giáo trình hiện không tải được.' : 'This is an original example. The syllabus link to PNAS is currently unavailable.'}</p>
+              <CopySource lang={lang} url={COURSE_INFO.pnasGuidanceUrl} />
+            </details>
           </div>
         )}
       </section>

@@ -36,15 +36,6 @@ export interface Translations {
     requiredReadings: string;
     additionalReadings: string;
     readPdfInApp: string;
-    openHtml: string;
-    translateVi: string;
-    translateSlidesTitle: string;
-    guideOutlineTitle: string;
-    guideGlossaryTitle: string;
-    guideGlossaryTerm: string;
-    guideGlossaryMeaning: string;
-    guideTipTitle: string;
-    guideTipBody: string;
     openExternal: string;
     noReadings: string;
     noSlidesTitle: string;
@@ -74,17 +65,6 @@ export interface Translations {
     clearFilters: string;
   };
   video: {
-    blockedTitle: string;
-    blockedDesc: string;
-    openMiniWindow: string;
-    tryInlineEmbed: string;
-    backToCard: string;
-    openYouTube: string;
-    openDrive: string;
-    jumpToInlineDemo: string;
-    sourceYouTube: string;
-    sourceDrive: string;
-    inlineBlockedWarning: string;
     subtitleHintVi: string;
   };
   pdf: {
@@ -93,8 +73,6 @@ export interface Translations {
     fullscreen: string;
     exitFullscreen: string;
     reload: string;
-    download: string;
-    openNewTab: string;
     loadingCors: string;
     corsFallbackNotice: string;
     loadErrorTitle: string;
@@ -218,16 +196,6 @@ export const TRANSLATIONS: Record<Lang, Translations> = {
       requiredReadings: 'Bắt buộc',
       additionalReadings: 'Đọc thêm',
       readPdfInApp: 'Đọc PDF',
-      openHtml: 'Bản HTML',
-      translateVi: 'Dịch VI',
-      translateSlidesTitle: 'Tải file Slide PDF xuống rồi kéo thả vào Google Translate Documents để dịch cả file.',
-      guideOutlineTitle: 'Mạch kiến thức & ý chính',
-      guideGlossaryTitle: 'Thuật ngữ chuyên ngành buổi học',
-      guideGlossaryTerm: 'Thuật ngữ gốc',
-      guideGlossaryMeaning: 'Nghĩa & giải thích ngắn',
-      guideTipTitle: 'Mẹo học song ngữ Anh – Việt mượt nhất',
-      guideTipBody:
-        'Với bài báo arXiv, bấm "Dịch VI" để mở bản HTML đã dịch sang tiếng Việt (giữ nguyên công thức & hình ảnh). Với file Slide PDF trên máy, có thể kéo thả vào Google Translate Documents hoặc dùng extension Chrome miễn phí Immersive Translate để hiển thị phụ đề song ngữ Anh–Việt đồng thời trên YouTube và dịch song ngữ PDF 2 cột.',
       openExternal: 'Mở trang gốc',
       noReadings: 'Buổi học này không có tài liệu đọc bắt buộc.',
       noSlidesTitle: 'Buổi học này không có slide PDF',
@@ -257,18 +225,6 @@ export const TRANSLATIONS: Record<Lang, Translations> = {
       clearFilters: 'Xóa bộ lọc',
     },
     video: {
-      blockedTitle: 'Video này mở trong cửa sổ riêng',
-      blockedDesc:
-        'Stanford Online giới hạn nhúng trực tiếp cho Bài 1 & Bài 2. Bài 3–19 và toàn bộ Paper Videos phát ngay tại đây.',
-      openMiniWindow: 'Mở xem video',
-      tryInlineEmbed: 'Thử nhúng',
-      backToCard: 'Đóng khung thử',
-      openYouTube: 'Mở YouTube',
-      openDrive: 'Mở Drive',
-      jumpToInlineDemo: 'Xem thử Bài 3',
-      sourceYouTube: 'YouTube',
-      sourceDrive: 'Google Drive',
-      inlineBlockedWarning: 'Nếu YouTube không phát được trực tiếp, chọn "Mở xem video" ở góc dưới.',
       subtitleHintVi: 'Nếu có phụ đề, chọn Cài đặt → Phụ đề → Dịch tự động → Tiếng Việt.',
     },
     pdf: {
@@ -277,12 +233,10 @@ export const TRANSLATIONS: Record<Lang, Translations> = {
       fullscreen: 'Toàn màn hình',
       exitFullscreen: 'Thu nhỏ',
       reload: 'Tải lại',
-      download: 'Tải xuống',
-      openNewTab: 'Mở tab mới',
       loadingCors: 'Đang tải tài liệu PDF vào trình xem trong web…',
       corsFallbackNotice: 'Tự động chuyển sang Google Docs Viewer để hiển thị PDF trực tiếp trong web.',
       loadErrorTitle: 'Không thể hiển thị trực tiếp tài liệu này',
-      loadErrorDesc: 'Bạn có thể chuyển sang chế độ Google Viewer hoặc tải file PDF về máy.',
+      loadErrorDesc: 'Hãy thử chuyển sang Google Viewer để đọc trong trang.',
       switchToGoogle: 'Dùng Google Viewer',
     },
     paperVideos: {
@@ -324,9 +278,9 @@ export const TRANSLATIONS: Record<Lang, Translations> = {
       exampleIdeasTitle: 'Ý tưởng đồ án gợi ý',
       teamsTitle: 'Nhóm & Mentor',
       formatTitle: 'Định dạng nộp bài',
-      openTemplate: 'Mở mẫu ICLR (Overleaf)',
+      openTemplate: 'Sao chép liên kết mẫu ICLR',
       aiDisclosureTitle: 'Tuyên bố sử dụng AI (AI-Use Disclosure)',
-      openIclrPolicy: 'Chính sách LLM của ICLR 2026',
+      openIclrPolicy: 'Sao chép liên kết chính sách ICLR',
       codeSubmissionTitle: 'Nộp mã nguồn & Khả năng tái lập',
       milestonesTitle: 'Ba cột mốc quan trọng',
       pageLimitLabel: 'Giới hạn trang',
@@ -400,16 +354,6 @@ export const TRANSLATIONS: Record<Lang, Translations> = {
       requiredReadings: 'Required',
       additionalReadings: 'Additional',
       readPdfInApp: 'Read PDF',
-      openHtml: 'HTML',
-      translateVi: 'Translate VI',
-      translateSlidesTitle: 'Download the slide PDF and drop it into Google Translate Documents.',
-      guideOutlineTitle: 'Learning path & key ideas',
-      guideGlossaryTitle: 'Key technical glossary (EN → VI)',
-      guideGlossaryTerm: 'Term',
-      guideGlossaryMeaning: 'Vietnamese meaning & note',
-      guideTipTitle: 'Bilingual study tip',
-      guideTipBody:
-        'Use "Translate VI" on arXiv papers to read the Google-translated HTML version. For static Stanford slide PDFs, drop the downloaded PDF into Google Translate Documents or try the free Immersive Translate browser extension for dual-language EN–VI YouTube subtitles and PDF translation.',
       openExternal: 'Open source',
       noReadings: 'No required readings listed for this session.',
       noSlidesTitle: 'No slide deck published for this session',
@@ -439,18 +383,6 @@ export const TRANSLATIONS: Record<Lang, Translations> = {
       clearFilters: 'Clear filters',
     },
     video: {
-      blockedTitle: 'This video opens in a separate window',
-      blockedDesc:
-        'Stanford Online disabled direct embedding for Lectures 1 & 2. Lectures 3–19 and all Paper Videos play inline.',
-      openMiniWindow: 'Watch video',
-      tryInlineEmbed: 'Try embed',
-      backToCard: 'Hide frame',
-      openYouTube: 'Open YouTube',
-      openDrive: 'Open Drive',
-      jumpToInlineDemo: 'Jump to Lecture 3',
-      sourceYouTube: 'YouTube',
-      sourceDrive: 'Google Drive',
-      inlineBlockedWarning: 'If YouTube blocks playback here, choose "Watch video" below.',
       subtitleHintVi: '',
     },
     pdf: {
@@ -459,12 +391,10 @@ export const TRANSLATIONS: Record<Lang, Translations> = {
       fullscreen: 'Fullscreen',
       exitFullscreen: 'Exit fullscreen',
       reload: 'Reload',
-      download: 'Download',
-      openNewTab: 'New tab',
       loadingCors: 'Loading PDF handout into the inline viewer…',
       corsFallbackNotice: 'Switched to Google Docs Viewer to render this PDF inline.',
       loadErrorTitle: 'Could not render this PDF directly',
-      loadErrorDesc: 'Try switching to Google Viewer or download the file directly.',
+      loadErrorDesc: 'Try the Google Viewer to read the document here.',
       switchToGoogle: 'Use Google Viewer',
     },
     paperVideos: {
@@ -506,9 +436,9 @@ export const TRANSLATIONS: Record<Lang, Translations> = {
       exampleIdeasTitle: 'Example Project Ideas',
       teamsTitle: 'Teams & Mentors',
       formatTitle: 'Submission Format',
-      openTemplate: 'Open ICLR template (Overleaf)',
+      openTemplate: 'Copy ICLR template link',
       aiDisclosureTitle: 'AI-Use Disclosure Statement',
-      openIclrPolicy: 'ICLR 2026 LLM Policy',
+      openIclrPolicy: 'Copy ICLR policy link',
       codeSubmissionTitle: 'Code Submission & Reproducibility',
       milestonesTitle: 'Project Milestones',
       pageLimitLabel: 'Page limit',

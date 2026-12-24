@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { CalendarDays, CheckCircle2, ChevronDown, Circle, CirclePlay, NotebookPen, PanelLeftClose, Search, X } from 'lucide-react';
+import { CalendarDays, Check, ChevronDown, NotebookPen, PanelLeftClose, X } from 'lucide-react';
 import { LECTURES } from '../data/lectures';
-import { lectureIndex, lessonNumber, lessonTitle, normalize, themeName } from '../data/study';
+import { lessonNumber, lessonTitle, themeName } from '../data/study';
 import type { Lang, Lecture } from '../types/course';
 
 interface Props {
@@ -17,27 +17,22 @@ interface Props {
 }
 
 export function Curriculum({ lecture, lang, completed, notes, collapsed, mobileOpen, onClose, onSelect, onSchedule }: Props) {
-  const [query, setQuery] = useState('');
   const [hidden, setHidden] = useState<string[]>([]);
   const active = useRef<HTMLButtonElement>(null);
   const vi = lang === 'vi';
   const pct = Math.round(completed.length / LECTURES.length * 100);
   const label = vi ? 'Nội dung khóa học' : 'Course content';
   const groups = useMemo(() => {
-    const q = normalize(query);
     const result = new Map<string, Lecture[]>();
-    for (const item of lectureIndex) {
-      if (q && ![item.title, item.terms].some(field => field.includes(q))) continue;
-      const theme = item.lecture.theme;
-      if (!result.has(theme)) result.set(theme, []);
-      result.get(theme)!.push(item.lecture);
+    for (const item of LECTURES) {
+      if (!result.has(item.theme)) result.set(item.theme, []);
+      result.get(item.theme)!.push(item);
     }
     return [...result.entries()];
-  }, [query]);
+  }, []);
 
   useEffect(() => {
     setHidden(list => list.filter(t => t !== lecture.theme));
-    setQuery('');
   }, [lecture]);
   useEffect(() => {
     const frame = requestAnimationFrame(() => active.current?.scrollIntoView({ block: 'nearest' }));
@@ -56,17 +51,8 @@ export function Curriculum({ lecture, lang, completed, notes, collapsed, mobileO
           <span>{completed.length}/{LECTURES.length} {vi ? 'bài đã học' : 'completed'}</span><b>{pct}%</b>
         </div>
         <progress value={pct} max="100" aria-label={vi ? 'Tiến độ học' : 'Course progress'} />
-        <label className="filter-input">
-          <Search size={16} />
-          <input type="search" value={query} onChange={e => setQuery(e.target.value)}
-            aria-label={vi ? 'Lọc bài học' : 'Filter lessons'} placeholder={vi ? 'Tìm trong khóa học…' : 'Find a lesson…'} />
-        </label>
       </div>
       <div className="rail__list">
-        {!groups.length && <div className="empty-state">
-          <p>{vi ? 'Không tìm thấy bài học.' : 'No lessons found.'}</p>
-          <button className="btn" onClick={() => setQuery('')}>{vi ? 'Xóa tìm kiếm' : 'Clear search'}</button>
-        </div>}
         {groups.map(([theme, items]) => {
           const open = !hidden.includes(theme);
           return (
@@ -84,8 +70,7 @@ export function Curriculum({ lecture, lang, completed, notes, collapsed, mobileO
                     <span className="row-num">{lessonNumber(item)}</span>
                     <span>{lessonTitle(item, lang)}</span>
                     {notes[item.id]?.trim() && <NotebookPen size={14} aria-label={vi ? 'Có ghi chú' : 'Has notes'} />}
-                    {done ? <CheckCircle2 className="row-done" size={17} aria-label={vi ? 'Đã học' : 'Completed'} />
-                      : selected ? <CirclePlay size={18} /> : <Circle size={15} />}
+                    {done && <Check className="row-done" size={17} aria-label={vi ? 'Đã học' : 'Completed'} />}
                   </button>
                 );
               })}

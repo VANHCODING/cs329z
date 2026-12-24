@@ -133,11 +133,10 @@ export function AssignmentsView({
                             {t.assignments.viewHandout}
                           </button>
                         )}
-                        {d.url && (
+                        {d.url && !d.relatedAssignmentId && (
                           <a
                             href={d.url}
                             aria-label={t.studio.openExternal}
-                            target="_blank"
                             rel="noopener noreferrer"
                             className="btn btn--sm"
                           >
@@ -207,7 +206,6 @@ export function AssignmentsView({
                 {selected.repoUrl && (
                   <a
                     href={selected.repoUrl}
-                    target="_blank"
                     rel="noopener noreferrer"
                     className="btn"
                   >

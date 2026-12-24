@@ -6,12 +6,12 @@ Không gian tự học song ngữ cho 19 bài giảng CS 329Z, học kỳ Thu 20
 
 ## Hướng dẫn sử dụng
 
-- **Tổng quan** trình bày mạch kiến thức của mỗi bài. Mở từng ý để đọc chi tiết, nhấn vào thuật ngữ bên cạnh để xem nghĩa.
-- **Thuật ngữ** có 105 mục Anh – Việt. Lọc theo bài, toàn khóa hoặc các từ đã lưu. Chọn **Thẻ ghi nhớ** để tự ôn.
-- **Tự kiểm tra** gồm một tình huống thực tế và một câu hỏi cho mỗi thuật ngữ của bài. Xem giải thích ngay khi chọn đáp án và ôn lại câu sai ở cuối lượt. Điểm tự kiểm tra chỉ dùng trong phiên học.
-- **Tài liệu đọc** có liên kết đến bản gốc, trình đọc PDF, tùy chọn dịch và trạng thái đã đọc. Bài 5 có thêm mã thực hành.
+- **Bài học** có sơ đồ tư duy riêng cho từng bài. Chọn một trong ba nhánh để chuyển đến phần giải thích và tình huống vận dụng. Có thể thu gọn sơ đồ hoặc từng phần khi đọc.
+- **Thuật ngữ** có 105 mục Anh – Việt. Bấm vào từ trong sơ đồ, từ gạch chân trong bài hoặc kết quả tìm kiếm để xem nghĩa cùng ví dụ. Lọc theo bài, toàn khóa hoặc các từ đã lưu. Chọn **Thẻ ghi nhớ** để tự ôn.
+- **Ôn tập** gồm một tình huống thực tế và một câu hỏi cho mỗi thuật ngữ của bài. Xem giải thích ngay khi chọn đáp án và ôn lại câu sai ở cuối lượt. Điểm tự kiểm tra chỉ dùng trong phiên học.
+- **Tài liệu** có 40 bài PDF và 5 bài web dùng trình đọc nhúng. Với 12 nguồn giới hạn nhúng, trang cung cấp tóm tắt tiếng Việt, hướng dẫn đọc và nút sao chép liên kết nguồn. Dùng danh sách phía trên để đổi tài liệu. Bài 5 có thêm mã thực hành.
 - Nhấn **Ctrl+K** hoặc **⌘K** để tìm bài học, thuật ngữ, tài liệu, video thuyết trình và bài tập. Có thể gõ tiếng Việt không dấu. Dùng phím mũi tên rồi Enter để mở kết quả.
-- Mở **Xem bài giảng** khi muốn xem. Hai video đầu mặc định mở YouTube trong cửa sổ riêng do giới hạn nhúng. Nút bên cạnh cho phép thử xem trong trang. Các bài còn lại dùng trình phát nhúng.
+- **Xem bài giảng** mở trình phát trong bài. Chủ video giới hạn phát nhúng ở bài 1 và 2. Có thể xem slide, thử lại trình phát hoặc chọn bản video có sẵn trên máy. Tệp được phát cục bộ.
 - Theo dõi 14 video thuyết trình, đề bài tập, 12 mốc học tập, tiêu chí đồ án, thông tin lớp và lịch gặp giảng viên.
 
 Ghi chú, tiến độ, thuật ngữ đã lưu và các mốc đã đánh dấu được giữ trong `localStorage` trên trình duyệt hiện tại. Dùng tính năng xuất Markdown để sao lưu ghi chú trước khi xóa dữ liệu trang. Việc đánh dấu mốc học tập chỉ có hiệu lực trên máy cá nhân.
@@ -28,7 +28,7 @@ npm run dev
 Dùng `npm run build` để kiểm tra TypeScript và tạo bản tĩnh trong `dist/`. Dùng `npm run preview` để kiểm tra bản đó.
 
 - `src/data/lectures.ts` quản lý danh sách bài và tài liệu.
-- `src/data/lectureGuidesVi.ts` chứa tiêu đề tiếng Việt, tóm tắt, mạch kiến thức và giải nghĩa song ngữ.
+- `src/data/lectureGuidesVi.ts` chứa tiêu đề tiếng Việt, tóm tắt, 57 nhánh kiến thức, giải nghĩa và ví dụ song ngữ.
 - `src/data/scenarios.ts` chứa câu hỏi tình huống, phương án và lời giải.
 - `src/data/study.ts` lập chỉ mục cho từ điển và tìm kiếm.
 

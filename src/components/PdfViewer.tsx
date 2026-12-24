@@ -1,9 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import {
-  Download,
-  ExternalLink,
   FileText,
-  Languages,
   Maximize2,
   Minimize2,
   RefreshCw,
@@ -16,13 +13,11 @@ interface PdfViewerProps {
   corsBlobMode?: boolean;
   leftSlot?: React.ReactNode;
   hideTitle?: boolean;
-  translateUrl?: string;
-  translateLabel?: string;
-  translateTitle?: string;
   t: Translations['pdf'];
 }
 
 type ViewerEngine = 'native' | 'google';
+const defaultEngine = (): ViewerEngine => navigator.pdfViewerEnabled === false ? 'google' : 'native';
 
 export function PdfViewer({
   url,
@@ -30,13 +25,10 @@ export function PdfViewer({
   corsBlobMode = false,
   leftSlot,
   hideTitle = false,
-  translateUrl,
-  translateLabel = 'Dịch VI',
-  translateTitle,
   t,
 }: PdfViewerProps) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const [engine, setEngine] = useState<ViewerEngine>('native');
+  const [engine, setEngine] = useState<ViewerEngine>(defaultEngine);
   const [blobUrl, setBlobUrl] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(false);
@@ -46,7 +38,7 @@ export function PdfViewer({
 
   // Reset per-document state whenever URL changes
   useEffect(() => {
-    setEngine('native');
+    setEngine(defaultEngine());
     setError(false);
     setAutoFallbackUsed(false);
   }, [url]);
@@ -74,6 +66,7 @@ export function PdfViewer({
         return res.arrayBuffer();
       })
       .then((buffer) => {
+        if (controller.signal.aborted) return;
         const blob = new Blob([buffer], { type: 'application/pdf' });
         createdUrl = URL.createObjectURL(blob);
         setBlobUrl(createdUrl);
@@ -192,19 +185,6 @@ export function PdfViewer({
             </button>
           </div>
 
-          {translateUrl && (
-            <a
-              href={translateUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn btn--sm"
-              title={translateTitle || translateLabel}
-            >
-              <Languages size={13} />
-              <span>{translateLabel}</span>
-            </a>
-          )}
-
           <button
             type="button"
             className="btn btn--sm"
@@ -224,29 +204,6 @@ export function PdfViewer({
           >
             {isMaximized ? <Minimize2 size={13} /> : <Maximize2 size={13} />}
           </button>
-
-          <a
-            href={url}
-            download
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn btn--sm"
-            title={t.download}
-            aria-label={t.download}
-          >
-            <Download size={13} />
-          </a>
-
-          <a
-            href={url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn btn--sm"
-            title={t.openNewTab}
-            aria-label={t.openNewTab}
-          >
-            <ExternalLink size={13} />
-          </a>
         </div>
       </div>
 
@@ -274,15 +231,6 @@ export function PdfViewer({
               >
                 {t.switchToGoogle}
               </button>
-              <a
-                href={url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn"
-              >
-                <Download size={14} />
-                {t.download}
-              </a>
             </div>
           </div>
         )}

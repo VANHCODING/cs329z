@@ -72,7 +72,6 @@ export function PaperVideosView({
             title={selected.title}
             source={selected.source}
             mediaId={selected.mediaId}
-            watchUrl={selected.watchUrl}
             lang={lang}
             t={t.video}
           />

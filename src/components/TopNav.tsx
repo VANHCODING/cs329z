@@ -1,4 +1,4 @@
-import { BookOpen, ClipboardList, FolderKanban, Info, Languages, Menu, Moon, Presentation, Search, Sun } from 'lucide-react';
+import { Menu, Moon, Search, Sun } from 'lucide-react';
 import { AppView, Lang, Theme } from '../types/course';
 import { Translations } from '../i18n/translations';
 
@@ -27,12 +27,12 @@ export function TopNav({
   showRailButton,
   t,
 }: TopNavProps) {
-  const navItems: Array<{ id: AppView; label: string; icon: typeof BookOpen }> = [
-    { id: 'lectures', icon: BookOpen, label: t.lectures },
-    { id: 'paper-videos', icon: Presentation, label: t.paperVideos },
-    { id: 'assignments', icon: ClipboardList, label: t.assignments },
-    { id: 'project', icon: FolderKanban, label: t.project },
-    { id: 'logistics', icon: Info, label: t.logistics },
+  const navItems: Array<{ id: AppView; label: string }> = [
+    { id: 'lectures', label: t.lectures },
+    { id: 'paper-videos', label: t.paperVideos },
+    { id: 'assignments', label: t.assignments },
+    { id: 'project', label: t.project },
+    { id: 'logistics', label: t.logistics },
   ];
 
   return (
@@ -69,7 +69,7 @@ export function TopNav({
             onClick={() => onViewChange(item.id)}
             aria-current={view === item.id ? 'page' : undefined}
           >
-            <item.icon size={17} />{item.label}
+            {item.label}
           </button>
         ))}
       </nav>
@@ -92,7 +92,7 @@ export function TopNav({
           title="Switch language"
           aria-label="Switch language"
         >
-          <Languages size={17} />{lang.toUpperCase()}
+          {lang.toUpperCase()}
         </button>
 
         <button
