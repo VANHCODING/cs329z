@@ -1,39 +1,41 @@
-# Stanford CS 329Z — Engineering AI Agents | Learning Studio
+# CS 329Z · Engineering AI Agents
 
-Không gian học tập tích hợp cho khóa học **Stanford CS 329Z: Engineering AI Agents (Fall 2026)**, tập hợp toàn bộ bài giảng, slide PDF, bài báo đọc thêm, video sinh viên thuyết trình (Student Paper Videos), đề bài tập, hướng dẫn đồ án và lịch Office Hours từ [cs329z.stanford.edu](https://cs329z.stanford.edu/).
+[Học trên web](https://vanhcoding.github.io/cs329z/) · [Trang khóa học Stanford](https://cs329z.stanford.edu/)
 
-**Live Demo:** [https://vanhcoding.github.io/cs329z/](https://vanhcoding.github.io/cs329z/)
+Không gian tự học song ngữ cho 19 bài giảng CS 329Z, học kỳ Thu 2026. Phần tóm tắt, giải nghĩa, ví dụ và câu hỏi ôn tập là nội dung hỗ trợ tự học do dự án biên soạn. Xem bài giảng và tài liệu gốc khi cần đối chiếu.
 
-## Tính năng chính
+## Hướng dẫn sử dụng
 
-- **Video bài giảng là mặc định, mở file theo nhu cầu:** Chọn bất kỳ bài học nào sẽ phát video bài giảng ngay trung tâm (`youtube-nocookie.com`). Ngay dưới tên mỗi bài học ở thanh bên trái có các mục con trực tiếp (**Video bài giảng**, **Slide bài giảng (PDF)**, **Bài báo PDF**, **Ghi chú**) — file PDF chỉ được tải và mở toàn vùng khi bạn nhấn vào, kèm nút **← Quay lại Video bài giảng**.
-  - *Lưu ý:* Bài 1 và Bài 2 bị Stanford Online tắt cờ nhúng iframe trên YouTube (`playableInEmbed=false`), nên ứng dụng hiển thị thẻ thông tin kèm nút **Mở cửa sổ nổi (Mini-window)**. Toàn bộ Bài 3–19 và 14 Paper Videos phát trực tiếp trong web.
-- **Đọc bài báo PDF ngay trong web:** Mọi bài báo arXiv và ACL Anthology trong danh sách đọc đều có nút **Đọc PDF trong web** để mở trực tiếp trong trình xem PDF nội bộ.
-- **Student Paper Videos (14 video):** Rạp xem trực tiếp cho cả 13 video YouTube và 1 video Google Drive (*MemAgent*, phát qua `/preview`), lọc theo chủ đề và ghi chú riêng từng video.
-- **Đề bài tập & Lịch nộp:** Đọc trực tiếp đề bài PDF của HW1 (`cs329z_assignment1_harness.pdf`), HW2 (`cs329z_assignment2_evaluation.pdf`, tải qua CORS Blob để không bị tải file tự động) và Paper Video (`paper_video.pdf`), kèm lệnh cài đặt nhanh và 12 mốc deadline.
-- **Đồ án & Thông tin khóa học:** Đầy đủ rubric 25 điểm (20 + 5 reproducibility), đội ngũ giảng dạy, cơ cấu điểm 100%, chính sách AI & Honor Code, và lịch Office Hours Google Calendar nhúng trực tiếp.
-- **Tiện ích học tập:** Đánh dấu tiến độ học, ghi chú Markdown tự lưu vào `localStorage` và xuất `.md`, tìm kiếm nhanh `Ctrl+K`, chuyển ngôn ngữ `VI / EN` và chế độ sáng/tối.
+- **Tổng quan** trình bày mạch kiến thức của mỗi bài. Mở từng ý để đọc chi tiết, nhấn vào thuật ngữ bên cạnh để xem nghĩa.
+- **Thuật ngữ** có 105 mục Anh – Việt. Lọc theo bài, toàn khóa hoặc các từ đã lưu. Chọn **Thẻ ghi nhớ** để tự ôn.
+- **Tự kiểm tra** gồm một tình huống thực tế và một câu hỏi cho mỗi thuật ngữ của bài. Xem giải thích ngay khi chọn đáp án và ôn lại câu sai ở cuối lượt. Điểm tự kiểm tra chỉ dùng trong phiên học.
+- **Tài liệu đọc** có liên kết đến bản gốc, trình đọc PDF, tùy chọn dịch và trạng thái đã đọc. Bài 5 có thêm mã thực hành.
+- Nhấn **Ctrl+K** hoặc **⌘K** để tìm bài học, thuật ngữ, tài liệu, video thuyết trình và bài tập. Có thể gõ tiếng Việt không dấu. Dùng phím mũi tên rồi Enter để mở kết quả.
+- Mở **Xem bài giảng** khi muốn xem. Hai video đầu mặc định mở YouTube trong cửa sổ riêng do giới hạn nhúng. Nút bên cạnh cho phép thử xem trong trang. Các bài còn lại dùng trình phát nhúng.
+- Theo dõi 14 video thuyết trình, đề bài tập, 12 mốc học tập, tiêu chí đồ án, thông tin lớp và lịch gặp giảng viên.
 
-## Triển khai GitHub Pages
+Ghi chú, tiến độ, thuật ngữ đã lưu và các mốc đã đánh dấu được giữ trong `localStorage` trên trình duyệt hiện tại. Dùng tính năng xuất Markdown để sao lưu ghi chú trước khi xóa dữ liệu trang. Việc đánh dấu mốc học tập chỉ có hiệu lực trên máy cá nhân.
 
-Trang web triển khai bằng chế độ **Deploy from a branch** trên GitHub Pages:
-- Nhánh `main`: mã nguồn dự án (Vite + React + TypeScript).
-- Nhánh `gh-pages` (thư mục `/`): bản build tĩnh (`dist/` + `.nojekyll`).
+## Phát triển
 
-## Chạy cục bộ
+Dự án dùng React, TypeScript và Vite.
 
-```bash
-npm install
+```sh
+npm ci
 npm run dev
 ```
 
-Build bản production:
+Dùng `npm run build` để kiểm tra TypeScript và tạo bản tĩnh trong `dist/`. Dùng `npm run preview` để kiểm tra bản đó.
 
-```bash
-npm run build
-npm run preview
-```
+- `src/data/lectures.ts` quản lý danh sách bài và tài liệu.
+- `src/data/lectureGuidesVi.ts` chứa tiêu đề tiếng Việt, tóm tắt, mạch kiến thức và giải nghĩa song ngữ.
+- `src/data/scenarios.ts` chứa câu hỏi tình huống, phương án và lời giải.
+- `src/data/study.ts` lập chỉ mục cho từ điển và tìm kiếm.
 
-## Nguồn nội dung
+## GitHub Pages
 
-Toàn bộ giáo trình, slide, video và thông tin môn học thuộc về **Stanford University / CS 329Z: Engineering AI Agents** ([cs329z.stanford.edu](https://cs329z.stanford.edu/)).
+Nhánh `main` lưu mã nguồn. Pages phục vụ nội dung thư mục gốc của `gh-pages`, gồm bản dựng từ `dist/` cùng tệp `.nojekyll`. Đường dẫn tài nguyên tương đối hỗ trợ triển khai dưới `/cs329z/`.
+
+## Nguồn
+
+[Stanford CS 329Z](https://cs329z.stanford.edu/) và các tác giả sở hữu tài liệu khóa học, video và bài báo gốc. Trang này là công cụ tự học độc lập. Minh họa khuôn viên được tạo bằng ImageGen. Phông chữ Be Vietnam Pro và Source Serif 4 được phân phối qua Fontsource theo giấy phép SIL Open Font License.

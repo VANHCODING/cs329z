@@ -1,4 +1,4 @@
-import { Menu, Moon, Search, Sun } from 'lucide-react';
+import { BookOpen, ClipboardList, FolderKanban, Info, Languages, Menu, Moon, Presentation, Search, Sun } from 'lucide-react';
 import { AppView, Lang, Theme } from '../types/course';
 import { Translations } from '../i18n/translations';
 
@@ -27,12 +27,12 @@ export function TopNav({
   showRailButton,
   t,
 }: TopNavProps) {
-  const navItems: Array<{ id: AppView; label: string }> = [
-    { id: 'lectures', label: t.lectures },
-    { id: 'paper-videos', label: t.paperVideos },
-    { id: 'assignments', label: t.assignments },
-    { id: 'project', label: t.project },
-    { id: 'logistics', label: t.logistics },
+  const navItems: Array<{ id: AppView; label: string; icon: typeof BookOpen }> = [
+    { id: 'lectures', icon: BookOpen, label: t.lectures },
+    { id: 'paper-videos', icon: Presentation, label: t.paperVideos },
+    { id: 'assignments', icon: ClipboardList, label: t.assignments },
+    { id: 'project', icon: FolderKanban, label: t.project },
+    { id: 'logistics', icon: Info, label: t.logistics },
   ];
 
   return (
@@ -55,8 +55,8 @@ export function TopNav({
           className="topnav__brand"
           onClick={() => onViewChange('lectures')}
         >
-          <span className="topnav__crest">Z</span>
-          <span className="topnav__title">CS 329Z</span>
+          <img src="./mark.svg" width="36" height="40" alt="" />
+          <span className="topnav__name"><span className="topnav__title">CS 329Z</span><small>Engineering AI Agents</small></span>
         </button>
       </div>
 
@@ -69,7 +69,7 @@ export function TopNav({
             onClick={() => onViewChange(item.id)}
             aria-current={view === item.id ? 'page' : undefined}
           >
-            {item.label}
+            <item.icon size={17} />{item.label}
           </button>
         ))}
       </nav>
@@ -77,12 +77,12 @@ export function TopNav({
       <div className="topnav__right">
         <button
           type="button"
-          className="ghost-btn"
+          className="ghost-btn topnav__find"
           onClick={onOpenSearch}
           title={`${t.searchPlaceholder} (Ctrl+K)`}
           aria-label={t.searchPlaceholder}
         >
-          <Search size={16} />
+          <Search size={17} /><span>{lang === 'vi' ? 'Tìm kiếm' : 'Search'}</span><kbd>Ctrl K</kbd>
         </button>
 
         <button
@@ -92,7 +92,7 @@ export function TopNav({
           title="Switch language"
           aria-label="Switch language"
         >
-          {lang === 'vi' ? 'VI' : 'EN'}
+          <Languages size={17} />{lang.toUpperCase()}
         </button>
 
         <button

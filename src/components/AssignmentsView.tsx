@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   CalendarDays,
   Check,
@@ -10,6 +10,8 @@ import {
 import { ASSIGNMENTS, DEADLINES } from '../data/courseMeta';
 import { Lang } from '../types/course';
 import { Translations } from '../i18n/translations';
+import { courseDate } from '../data/study';
+import { useLocalStorage } from '../hooks/useLocalStorage';
 import { PdfViewer } from './PdfViewer';
 
 interface AssignmentsViewProps {
@@ -25,8 +27,11 @@ export function AssignmentsView({
   lang,
   t,
 }: AssignmentsViewProps) {
+  const [done, setDone] = useLocalStorage<string[]>('cs329z_deadlines', []);
   const [subTab, setSubTab] = useState<'handout' | 'deadlines'>('handout');
   const [copiedIdx, setCopiedIdx] = useState<number | null>(null);
+
+  useEffect(() => setSubTab('handout'), [selectedAssignmentId]);
 
   const selected =
     ASSIGNMENTS.find((a) => a.id === selectedAssignmentId) || ASSIGNMENTS[0];
@@ -83,7 +88,11 @@ export function AssignmentsView({
 
       {subTab === 'deadlines' ? (
         <section className="surface-card">
-          <h2 style={{ marginBottom: 6 }}>{t.assignments.deadlinesTitle}</h2>
+          <div className="section-line">
+            <h2>{t.assignments.deadlinesTitle}</h2>
+            <span className="badge badge--pine">{lang === 'vi' ? 'Đã xong' : 'Done'} {done.length}/{DEADLINES.length}</span>
+          </div>
+          <progress className="deadline-progress" value={done.length} max={DEADLINES.length} aria-label={t.assignments.deadlinesTitle} />
           <p style={{ fontSize: 13.5, color: 'var(--ink-muted)', marginBottom: 16 }}>
             {t.assignments.deadlinesNote}
           </p>
@@ -100,13 +109,18 @@ export function AssignmentsView({
               <tbody>
                 {DEADLINES.map((d) => (
                   <tr key={`${d.week}-${d.title}`}>
-                    <td className="mono">{d.week}</td>
+                    <td className="deadline-check">
+                      <input type="checkbox" aria-label={lang === 'vi' ? d.titleVi : d.title}
+                        checked={done.includes(d.title)} onChange={() => setDone(prev => prev.includes(d.title)
+                          ? prev.filter(title => title !== d.title) : [...prev, d.title])} />
+                      {lang === 'vi' && d.week === 'Finals' ? 'Cuối kỳ' : d.week}
+                    </td>
                     <td>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                         <span className={`badge ${categoryBadge(d.category)}`}>
                           {d.category.toUpperCase()}
                         </span>
-                        <span style={{ fontWeight: 600 }}>{d.title}</span>
+                        <span style={{ fontWeight: 600 }}>{lang === 'vi' ? d.titleVi : d.title}</span>
                         {d.relatedAssignmentId && (
                           <button
                             type="button"
@@ -122,6 +136,7 @@ export function AssignmentsView({
                         {d.url && (
                           <a
                             href={d.url}
+                            aria-label={t.studio.openExternal}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="btn btn--sm"
@@ -131,8 +146,8 @@ export function AssignmentsView({
                         )}
                       </div>
                     </td>
-                    <td>{d.date}</td>
-                    <td className="mono" style={{ fontSize: 13 }}>
+                    <td>{courseDate(d.date, lang)}</td>
+                    <td style={{ fontSize: 13 }}>
                       {d.time}
                     </td>
                   </tr>
@@ -151,6 +166,7 @@ export function AssignmentsView({
                   key={a.id}
                   type="button"
                   className={`assign-card${active ? ' assign-card--active' : ''}`}
+                  aria-pressed={active}
                   onClick={() => onSelectAssignment(a.id)}
                 >
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>

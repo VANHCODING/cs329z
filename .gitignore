@@ -7,3 +7,5 @@ dist/
 *.tsbuildinfo
 .vscode/*
 !.vscode/extensions.json
+output/playwright/
+.playwright-cli/

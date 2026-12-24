@@ -3,6 +3,7 @@ import {
   COURSE_CALENDAR_EMBED_URL,
   COURSE_INFO,
   COURSE_WELCOME_PARAGRAPHS,
+  COURSE_WELCOME_PARAGRAPHS_VI,
   GRADING_BREAKDOWN,
   INSTRUCTORS,
   PREREQUISITES,
@@ -17,6 +18,7 @@ interface LogisticsViewProps {
 }
 
 export function LogisticsView({ lang, t }: LogisticsViewProps) {
+  const vi = lang === 'vi';
   const instructors = INSTRUCTORS.filter((p) => p.role === 'Instructor');
   const tas = INSTRUCTORS.filter((p) => p.role === 'TA');
 
@@ -31,29 +33,29 @@ export function LogisticsView({ lang, t }: LogisticsViewProps) {
       <h2 style={{ fontSize: 19, marginBottom: 12 }}>{t.courseInfoTitle}</h2>
       <div className="info-grid">
         <div className="info-kv">
-          <div className="info-kv__label">Units / Class #</div>
+          <div className="info-kv__label">{vi ? 'Số tín chỉ và mã lớp' : 'Units / Class #'}</div>
           <div className="info-kv__val">
-            {COURSE_INFO.units} units · #{COURSE_INFO.classNumber}
+            {COURSE_INFO.units} {vi ? 'tín chỉ' : 'units'} · #{COURSE_INFO.classNumber}
           </div>
         </div>
         <div className="info-kv">
-          <div className="info-kv__label">Session</div>
+          <div className="info-kv__label">{vi ? 'Học kỳ' : 'Session'}</div>
           <div className="info-kv__val">{COURSE_INFO.session}</div>
         </div>
         <div className="info-kv">
-          <div className="info-kv__label">Grading</div>
+          <div className="info-kv__label">{vi ? 'Hình thức tính điểm' : 'Grading'}</div>
           <div className="info-kv__val">{COURSE_INFO.grading}</div>
         </div>
         <div className="info-kv">
-          <div className="info-kv__label">Meeting Time</div>
+          <div className="info-kv__label">{vi ? 'Giờ học' : 'Meeting Time'}</div>
           <div className="info-kv__val">{COURSE_INFO.meetingTime}</div>
         </div>
         <div className="info-kv">
-          <div className="info-kv__label">Location</div>
+          <div className="info-kv__label">{vi ? 'Địa điểm' : 'Location'}</div>
           <div className="info-kv__val">{COURSE_INFO.location}</div>
         </div>
         <div className="info-kv">
-          <div className="info-kv__label">Contact & Platforms</div>
+          <div className="info-kv__label">{vi ? 'Liên hệ và nền tảng học tập' : 'Contact & Platforms'}</div>
           <div className="info-kv__val" style={{ display: 'flex', flexDirection: 'column', gap: 2, fontSize: 13 }}>
             <a href={`mailto:${COURSE_INFO.contactEmail}`}>{COURSE_INFO.contactEmail}</a>
             <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
@@ -74,7 +76,7 @@ export function LogisticsView({ lang, t }: LogisticsViewProps) {
       {/* Overview */}
       <section className="surface-card" style={{ marginBottom: 20 }}>
         <h2>{t.overviewTitle}</h2>
-        {COURSE_WELCOME_PARAGRAPHS.map((p) => (
+        {(vi ? COURSE_WELCOME_PARAGRAPHS_VI : COURSE_WELCOME_PARAGRAPHS).map((p) => (
           <p key={p.slice(0, 24)} style={{ color: 'var(--ink-secondary)', maxWidth: '80ch' }}>
             {p}
           </p>
@@ -161,7 +163,7 @@ export function LogisticsView({ lang, t }: LogisticsViewProps) {
         <section className="surface-card">
           <h3>{t.prereqTitle}</h3>
           <p style={{ color: 'var(--ink-secondary)', marginBottom: 10 }}>
-            Any of the following Stanford NLP courses or equivalent background:
+            {vi ? 'Đã học một trong các môn dưới đây hoặc có kiến thức tương đương.' : 'One of the following Stanford courses or an equivalent background.'}
           </p>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
             {PREREQUISITES.map((pre) => (
@@ -182,10 +184,8 @@ export function LogisticsView({ lang, t }: LogisticsViewProps) {
         <section className="surface-card">
           <h3>{t.honorTitle}</h3>
           <p style={{ color: 'var(--ink-secondary)' }}>
-            Generative AI tools are welcomed as collaborators for explaining concepts, debugging,
-            and design feedback. AI-generated code is permitted on homeworks and projects provided
-            you can validate and explain all code (verified via oral quizzes). AI may not write
-            course project reports.
+            {vi ? 'Bạn có thể dùng AI để giải thích khái niệm, gỡ lỗi và góp ý thiết kế. Với mã do AI tạo cho bài tập hoặc đồ án, bạn phải tự kiểm chứng và giải thích được khi vấn đáp. Không dùng AI để viết báo cáo đồ án.'
+              : 'Generative AI tools can help explain concepts, debug code and review designs. You may use AI-generated code in assignments and projects if you can validate and explain it in oral quizzes. AI may not write course project reports.'}
           </p>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 10 }}>
             <a
@@ -211,11 +211,10 @@ export function LogisticsView({ lang, t }: LogisticsViewProps) {
           <h3>{t.policiesTitle}</h3>
           <ul className="clean-list" style={{ fontSize: 13.5 }}>
             <li>
-              <strong>Lecture Recordings:</strong> In-room cameras capture presentations (available
-              via Canvas and Stanford Online).
+              {vi ? 'Bài giảng được ghi hình và cung cấp qua Canvas và Stanford Online.' : 'Lecture recordings are available through Canvas and Stanford Online.'}
             </li>
             <li>
-              <strong>Academic Accommodations:</strong>{' '}
+              <strong>{vi ? 'Hỗ trợ học tập' : 'Academic accommodations'}</strong>{' '}
               <a
                 href="https://oae.stanford.edu/faculty-teaching-staff/syllabus-statement"
                 target="_blank"
@@ -226,7 +225,7 @@ export function LogisticsView({ lang, t }: LogisticsViewProps) {
               .
             </li>
             <li>
-              <strong>Well-Being & Mental Health:</strong> CAPS 650-723-3785 ·{' '}
+              <strong>{vi ? 'Sức khỏe tinh thần' : 'Mental health support'}</strong> CAPS 650-723-3785 ·{' '}
               <a
                 href="https://vaden.stanford.edu/caps-and-wellness"
                 target="_blank"
@@ -269,6 +268,7 @@ export function LogisticsView({ lang, t }: LogisticsViewProps) {
           </a>
         </div>
         <iframe
+          loading="lazy"
           src={COURSE_CALENDAR_EMBED_URL}
           title="CS 329Z Office Hours Calendar"
           className="calendar-frame"

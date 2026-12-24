@@ -11,6 +11,7 @@ import {
 import { PAPER_VIDEO_TOPICS, PAPER_VIDEOS } from '../data/paperVideos';
 import { Lang } from '../types/course';
 import { Translations } from '../i18n/translations';
+import { normalize } from '../data/study';
 import { VideoPlayer } from './VideoPlayer';
 
 interface PaperVideosViewProps {
@@ -46,20 +47,21 @@ export function PaperVideosView({
   const isWatched = watchedIds.includes(selected.id);
 
   const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
+    const q = normalize(query);
     return PAPER_VIDEOS.filter((v) => {
       if (activeTopic !== 'all' && !v.topics.includes(activeTopic)) return false;
       if (!q) return true;
-      return `${v.title} ${v.presenter} ${v.topics.join(' ')} ${v.source}`
-        .toLowerCase()
+      return normalize(`${v.title} ${v.presenter} ${v.topics.join(' ')} ${v.source}`)
         .includes(q);
     });
   }, [query, activeTopic]);
 
   return (
     <main className="page-container">
+      <progress className="page-progress" value={watchedIds.length} max={PAPER_VIDEOS.length} aria-label={t.paperVideos.watched} />
       <div className="page-header">
         <h1>{t.paperVideos.title}</h1>
+        <span className="watched-count">{t.paperVideos.watched} {watchedIds.length}/{PAPER_VIDEOS.length}</span>
         <p>{t.paperVideos.subtitle}</p>
       </div>
 
@@ -161,7 +163,7 @@ export function PaperVideosView({
             }}
           />
           <input
-            type="text"
+            type="search" aria-label={t.paperVideos.searchPlaceholder}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t.paperVideos.searchPlaceholder}
@@ -193,6 +195,7 @@ export function PaperVideosView({
       {filtered.length === 0 ? (
         <div className="empty-state">
           <span className="empty-state__desc">{t.paperVideos.noMatches}</span>
+          <button className="btn" onClick={() => { setQuery(''); setActiveTopic('all'); }}>{t.studio.clearFilters}</button>
         </div>
       ) : (
         <div className="video-grid">

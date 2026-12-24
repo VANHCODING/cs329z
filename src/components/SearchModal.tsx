@@ -1,20 +1,21 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  BookOpen,
+  BookOpen, Layers,
   ClipboardList,
   FileText,
   Search,
   Video,
   X,
 } from 'lucide-react';
-import { LECTURES } from '../data/lectures';
+import { allTerms, GuideTarget, lectureIndex, lessonTitle, normalize, themeName } from '../data/study';
+import type { Lang } from '../types/course';
 import { PAPER_VIDEOS } from '../data/paperVideos';
 import { ASSIGNMENTS } from '../data/courseMeta';
 import { Translations } from '../i18n/translations';
 
 interface SearchResult {
   id: string;
-  group: 'lectures' | 'readings' | 'paperVideos' | 'assignments';
+  group: 'terms' | 'lectures' | 'readings' | 'paperVideos' | 'assignments';
   title: string;
   subtitle: string;
   badge?: string;
@@ -25,7 +26,8 @@ interface SearchModalProps {
   open: boolean;
   onClose: () => void;
   t: Translations['search'];
-  onOpenLecture: (lectureId: string) => void;
+  lang: Lang;
+  onOpenLecture: (lectureId: string, target?: GuideTarget) => void;
   onOpenReading: (lectureId: string, readingId: string) => void;
   onOpenPaperVideo: (videoId: string) => void;
   onOpenAssignment: (assignmentId: string) => void;
@@ -35,11 +37,13 @@ export function SearchModal({
   open,
   onClose,
   t,
+  lang,
   onOpenLecture,
   onOpenReading,
   onOpenPaperVideo,
   onOpenAssignment,
 }: SearchModalProps) {
+  const dialog = useRef<HTMLDialogElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
@@ -48,45 +52,47 @@ export function SearchModal({
     if (open) {
       setQuery('');
       setActiveIndex(0);
-      window.setTimeout(() => inputRef.current?.focus(), 30);
+      dialog.current?.showModal();
+      inputRef.current?.focus();
     }
   }, [open]);
 
   const results = useMemo<SearchResult[]>(() => {
-    const q = query.trim().toLowerCase();
+    if (!open) return [];
+    const q = normalize(query);
     const out: SearchResult[] = [];
-
-    for (const lec of LECTURES) {
-      const hay = `${lec.code} ${lec.title} ${lec.theme} ${lec.description} ${(lec.guests || []).map((g) => g.name).join(' ')}`.toLowerCase();
-      if (!q || hay.includes(q)) {
+    if (q) {
+      const matches = allTerms.filter(e => e.label.includes(q) || e.definition.includes(q));
+      const rank = (label: string) => label.startsWith(q) ? 0 : label.includes(q) ? 1 : 2;
+      matches.sort((a, b) => rank(a.label) - rank(b.label));
+      for (const e of matches) {
         out.push({
-          id: `lec-${lec.id}`,
-          group: 'lectures',
-          title: `${lec.code}: ${lec.title}`,
-          subtitle: `Week ${lec.week} · ${lec.date} · ${lec.theme}`,
-          badge: lec.duration,
-          onSelect: () => {
-            onOpenLecture(lec.id);
-            onClose();
-          },
+          id: e.key, group: 'terms', title: e.term + ' · ' + e.vi,
+          subtitle: lang === 'vi' ? e.explanation : e.explanationEn, badge: e.lecture.code,
+          onSelect: () => { onOpenLecture(e.lecture.id, {panel: 'terms', term: e.term}); onClose(); },
         });
       }
     }
 
-    for (const lec of LECTURES) {
+    for (const {lecture: lec, title, details} of lectureIndex) {
+      if (!q || title.includes(q) || details.includes(q)) {
+        out.push({
+          id: 'lec-' + lec.id, group: 'lectures',
+          title: lec.code + ' · ' + lessonTitle(lec, lang),
+          subtitle: themeName(lec.theme, lang) + ' · ' + (lang === 'vi' ? lec.title : lec.date),
+          badge: lec.duration, onSelect: () => { onOpenLecture(lec.id); onClose(); },
+        });
+      }
+    }
+
+    for (const {lecture: lec} of lectureIndex) {
       for (const r of lec.readings) {
-        const hay = `${r.title} ${r.authors} ${r.venue} ${lec.code}`.toLowerCase();
-        if (q && hay.includes(q)) {
+        if (q && normalize([r.title, r.authors, r.venue, lec.code].join(' ')).includes(q)) {
           out.push({
-            id: `rd-${r.id}`,
-            group: 'readings',
-            title: r.title,
-            subtitle: `${r.authors} · ${r.venue} (${lec.code})`,
+            id: 'rd-' + r.id, group: 'readings', title: r.title,
+            subtitle: [r.authors, r.venue, lec.code].join(' · '),
             badge: r.inlinePdfUrl ? t.hasInlinePdf : undefined,
-            onSelect: () => {
-              onOpenReading(lec.id, r.id);
-              onClose();
-            },
+            onSelect: () => { onOpenReading(lec.id, r.id); onClose(); },
           });
         }
       }
@@ -94,7 +100,7 @@ export function SearchModal({
 
     for (const pv of PAPER_VIDEOS) {
       const hay = `${pv.title} ${pv.presenter} ${pv.topics.join(' ')} ${pv.source}`.toLowerCase();
-      if (!q || hay.includes(q)) {
+      if (q && normalize(hay).includes(q)) {
         out.push({
           id: `pv-${pv.id}`,
           group: 'paperVideos',
@@ -111,7 +117,7 @@ export function SearchModal({
 
     for (const asg of ASSIGNMENTS) {
       const hay = `${asg.code} ${asg.title} ${asg.descriptionEn} ${asg.descriptionVi}`.toLowerCase();
-      if (!q || hay.includes(q)) {
+      if (q && normalize(hay).includes(q)) {
         out.push({
           id: `asg-${asg.id}`,
           group: 'assignments',
@@ -126,36 +132,18 @@ export function SearchModal({
       }
     }
 
-    return q ? out.slice(0, 32) : out.slice(0, 14);
-  }, [query, onOpenLecture, onOpenReading, onOpenPaperVideo, onOpenAssignment, onClose, t.hasInlinePdf]);
-
-  useEffect(() => {
-    setActiveIndex(0);
-  }, [results.length]);
+    return out;
+  }, [lang, open, query, onOpenLecture, onOpenReading, onOpenPaperVideo, onOpenAssignment, onClose, t.hasInlinePdf]);
 
   useEffect(() => {
     if (!open) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        onClose();
-      } else if (e.key === 'ArrowDown') {
-        e.preventDefault();
-        setActiveIndex((i) => Math.min(i + 1, Math.max(results.length - 1, 0)));
-      } else if (e.key === 'ArrowUp') {
-        e.preventDefault();
-        setActiveIndex((i) => Math.max(i - 1, 0));
-      } else if (e.key === 'Enter' && results[activeIndex]) {
-        e.preventDefault();
-        results[activeIndex].onSelect();
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [open, results, activeIndex, onClose]);
+    dialog.current?.querySelector('.search-result--active')?.scrollIntoView({block: 'nearest'});
+  }, [open, query, activeIndex]);
 
   if (!open) return null;
 
   const groupMeta: Record<SearchResult['group'], { label: string; icon: React.ReactNode }> = {
+    terms: { label: lang === 'vi' ? 'Thuật ngữ' : 'Glossary', icon: <Layers size={13} /> },
     lectures: { label: t.groupLectures, icon: <BookOpen size={13} /> },
     readings: { label: t.groupReadings, icon: <FileText size={13} /> },
     paperVideos: { label: t.groupPaperVideos, icon: <Video size={13} /> },
@@ -163,10 +151,10 @@ export function SearchModal({
   };
 
   let runningIndex = -1;
-  const groupsOrder: SearchResult['group'][] = ['lectures', 'readings', 'paperVideos', 'assignments'];
+  const groupsOrder: SearchResult['group'][] = ['terms', 'lectures', 'readings', 'paperVideos', 'assignments'];
 
   return (
-    <div
+    <dialog ref={dialog} onClose={onClose}
       className="modal-backdrop"
       role="dialog"
       aria-modal="true"
@@ -183,7 +171,18 @@ export function SearchModal({
             type="text"
             className="modal__search-input"
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            aria-label={t.title}
+            onChange={(e) => { setQuery(e.target.value); setActiveIndex(0); }}
+            onKeyDown={e => {
+              if (e.nativeEvent.isComposing) return;
+              if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                e.preventDefault();
+                setActiveIndex(i => Math.max(0, Math.min(i + (e.key === 'ArrowUp' ? -1 : 1), results.length - 1)));
+              } else if (e.key === 'Enter') {
+                e.preventDefault();
+                results[activeIndex]?.onSelect();
+              }
+            }}
             placeholder={t.placeholder}
           />
           <button
@@ -220,7 +219,7 @@ export function SearchModal({
                         key={item.id}
                         type="button"
                         className={`search-result${isActive ? ' search-result--active' : ''}`}
-                        onMouseEnter={() => setActiveIndex(idx)}
+                        onMouseMove={() => setActiveIndex(idx)}
                         onClick={item.onSelect}
                       >
                         <div style={{ minWidth: 0 }}>
@@ -246,6 +245,6 @@ export function SearchModal({
           <span className="mono">{t.shortcutHint}</span>
         </div>
       </div>
-    </div>
+    </dialog>
   );
 }

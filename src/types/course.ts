@@ -24,14 +24,18 @@ export interface GlossaryTerm {
   term: string;
   vi: string;
   explanation: string;
+  explanationEn: string;
 }
 
 export interface LectureGuideSection {
   heading: string;
+  headingEn: string;
+  pointsEn: string[];
   points: string[];
 }
 
 export interface LectureGuideVi {
+  titleVi: string;
   summaryVi: string;
   keyTakeaways: LectureGuideSection[];
   glossary: GlossaryTerm[];
@@ -112,6 +116,7 @@ export interface AssignmentItem {
 }
 
 export interface Deadline {
+  titleVi: string;
   week: string;
   title: string;
   date: string;
@@ -150,6 +155,8 @@ export interface GradingItem {
 }
 
 export interface ProjectMilestoneSection {
+  titleVi: string;
+  descriptionVi?: string;
   title: string;
   points?: string;
   description?: string;

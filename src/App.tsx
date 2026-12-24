@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AppView, Lang, LectureStage, StudyState, Theme } from './types/course';
+import type { GuideTarget } from './data/study';
 import { LECTURES } from './data/lectures';
 import { PAPER_VIDEOS } from './data/paperVideos';
 import { TRANSLATIONS } from './i18n/translations';
@@ -28,6 +29,7 @@ export function App() {
   const [study, setStudy] = useLocalStorage<StudyState>('cs329z_study', INITIAL_STUDY_STATE);
 
   const [activePaperReadingId, setActivePaperReadingId] = useState<string | null>(null);
+  const [target, setTarget] = useState<GuideTarget>({ panel: 'overview' });
   const [lectureStage, setLectureStage] = useState<LectureStage>('video');
   const [selectedPaperVideoId, setSelectedPaperVideoId] = useState<string>(PAPER_VIDEOS[0].id);
   const [selectedAssignmentId, setSelectedAssignmentId] = useState<string>('hw1');
@@ -55,21 +57,23 @@ export function App() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
-  const handleSelectLecture = (lectureId: string) => {
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [view, lectureStage, study.lastLectureId, selectedPaperVideoId, selectedAssignmentId]);
+
+  useEffect(() => {
+    if (!mobileRailOpen) return;
+    const close = (e: KeyboardEvent) => { if (e.key === 'Escape') setMobileRailOpen(false); };
+    window.addEventListener('keydown', close);
+    return () => window.removeEventListener('keydown', close);
+  }, [mobileRailOpen]);
+
+  const handleSelectLecture = (lectureId: string, next: GuideTarget = { panel: 'overview' }) => {
+    setTarget(next);
+    setMobileRailOpen(false);
     setStudy((prev) => ({ ...prev, lastLectureId: lectureId }));
     setActivePaperReadingId(null);
     setLectureStage('video');
-    setView('lectures');
-  };
-
-  const handleOpenLectureStage = (lectureId: string, stage: LectureStage) => {
-    setStudy((prev) => {
-      if (prev.lastLectureId !== lectureId) {
-        setActivePaperReadingId(null);
-      }
-      return { ...prev, lastLectureId: lectureId };
-    });
-    setLectureStage(stage);
     setView('lectures');
   };
 
@@ -77,6 +81,7 @@ export function App() {
     const lec = LECTURES.find((l) => l.id === lectureId);
     const reading = lec?.readings.find((r) => r.id === readingId);
     setStudy((prev) => ({ ...prev, lastLectureId: lectureId }));
+    setTarget({ panel: 'readings', reading: readingId });
     if (reading?.inlinePdfUrl) {
       setActivePaperReadingId(readingId);
       setLectureStage('paper');
@@ -102,7 +107,7 @@ export function App() {
         onToggleLang={() => setLang((l) => (l === 'vi' ? 'en' : 'vi'))}
         theme={theme}
         onToggleTheme={() => setTheme((th) => (th === 'light' ? 'dark' : 'light'))}
-        onOpenSearch={() => setSearchOpen(true)}
+        onOpenSearch={() => { setMobileRailOpen(false); setSearchOpen(true); }}
         onOpenMobileRail={() => setMobileRailOpen((o) => !o)}
         showRailButton={view === 'lectures'}
         t={t.nav}
@@ -112,7 +117,8 @@ export function App() {
         <LectureStudio
           activeLectureId={study.lastLectureId}
           onSelectLecture={handleSelectLecture}
-          onOpenLectureStage={handleOpenLectureStage}
+          target={target}
+          onChangeTarget={setTarget}
           activePaperReadingId={activePaperReadingId}
           onSelectPaperReading={setActivePaperReadingId}
           stage={lectureStage}
@@ -183,8 +189,9 @@ export function App() {
 
       <SearchModal
         open={searchOpen}
-        onClose={() => setSearchOpen(false)}
+        onClose={() => { setSearchOpen(false); setMobileRailOpen(false); }}
         t={t.search}
+        lang={lang}
         onOpenLecture={handleSelectLecture}
         onOpenReading={handleOpenReading}
         onOpenPaperVideo={(videoId) => {

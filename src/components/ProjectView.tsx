@@ -3,6 +3,7 @@ import { ExternalLink, ShieldCheck } from 'lucide-react';
 import {
   COURSE_INFO,
   PROJECT_EXAMPLE_IDEAS,
+  PROJECT_EXAMPLE_IDEAS_VI,
   PROJECT_MILESTONES,
 } from '../data/courseMeta';
 import { Lang } from '../types/course';
@@ -14,6 +15,7 @@ interface ProjectViewProps {
 }
 
 export function ProjectView({ lang, t }: ProjectViewProps) {
+  const vi = lang === 'vi';
   const [activeMilestoneId, setActiveMilestoneId] = useState<'proposal' | 'midway' | 'final'>('final');
   const milestone =
     PROJECT_MILESTONES.find((m) => m.id === activeMilestoneId) || PROJECT_MILESTONES[2];
@@ -29,22 +31,19 @@ export function ProjectView({ lang, t }: ProjectViewProps) {
         <article className="surface-card">
           <h2>{t.overviewTitle}</h2>
           <p style={{ color: 'var(--ink-secondary)' }}>
-            Working in teams, you will design, build, and evaluate an agentic system related to
-            building agents (retrieval, tool use, memory, multi-agent systems, optimization), data
-            for agents, or evaluating and making agents safe.
+            {vi ? 'Chọn một vấn đề về truy xuất, sử dụng công cụ, bộ nhớ, phối hợp nhiều tác tử, tối ưu hóa, dữ liệu hoặc an toàn. Nhóm sẽ thiết kế, xây dựng và đánh giá một hệ thống giải quyết vấn đề đã chọn.'
+              : 'Design, build and evaluate an agentic system as a team. Possible areas include retrieval, tool use, memory, multi-agent systems, optimization, data, evaluation and safety.'}
           </p>
           <p style={{ color: 'var(--ink-secondary)' }}>
-            Strong projects define their evaluation early: tasks, data source, success criteria,
-            and measurement (code-based graders, LLM-as-judge, human ratings). Evaluate over a
-            meaningful set of tasks with baselines and error analysis — a single working example is
-            not an evaluation.
+            {vi ? 'Xác định sớm các nhiệm vụ, nguồn dữ liệu, tiêu chí thành công và cách đo bằng mã, LLM hoặc người đánh giá. So sánh với một phương án cơ sở trên nhiều nhiệm vụ và phân tích nguyên nhân lỗi.'
+              : 'Define tasks, data sources, success criteria and grading methods early. Evaluate on multiple tasks, compare with a baseline and analyze errors.'}
           </p>
         </article>
 
         <article className="surface-card">
           <h2>{t.exampleIdeasTitle}</h2>
           <ul className="clean-list">
-            {PROJECT_EXAMPLE_IDEAS.map((idea) => (
+            {(vi ? PROJECT_EXAMPLE_IDEAS_VI : PROJECT_EXAMPLE_IDEAS).map((idea) => (
               <li key={idea}>{idea}</li>
             ))}
           </ul>
@@ -55,16 +54,16 @@ export function ProjectView({ lang, t }: ProjectViewProps) {
         <article className="surface-card">
           <h3>{t.teamsTitle}</h3>
           <p style={{ color: 'var(--ink-secondary)' }}>
-            Teams of <strong>1–3 people</strong> (teams of 3 are encouraged). Each team is assigned
-            a mentor from the teaching team who gives feedback across all project milestones.
+            {vi ? 'Mỗi nhóm có từ 1 đến 3 thành viên. Khuyến khích nhóm 3 người. Mỗi nhóm có một cố vấn trong ban giảng dạy đồng hành qua các mốc của đồ án.'
+              : 'Teams of 1–3 people (three encouraged) have a teaching team mentor for all project milestones.'}
           </p>
         </article>
 
         <article className="surface-card">
           <h3>{t.formatTitle}</h3>
           <p style={{ color: 'var(--ink-secondary)', marginBottom: 12 }}>
-            Proposal, midway report, and final report must use the ICLR submission format (page
-            limits exclude references).
+            {vi ? 'Đề xuất, báo cáo giữa kỳ và báo cáo cuối kỳ đều dùng mẫu ICLR. Phần tài liệu tham khảo không tính vào giới hạn trang.'
+              : 'Use the ICLR format for the proposal, midway report and final report. Page limits exclude references.'}
           </p>
           <a
             href={COURSE_INFO.iclrTemplateUrl}
@@ -85,9 +84,8 @@ export function ProjectView({ lang, t }: ProjectViewProps) {
             </span>
           </h3>
           <p style={{ color: 'var(--ink-secondary)', marginBottom: 12 }}>
-            Required at every stage (even if AI use was light or nonexistent). State the precise
-            role of generative AI in ideation, writing, code, and experiments. May be placed in the
-            appendix.
+            {vi ? 'Mỗi giai đoạn đều cần khai báo việc sử dụng AI, kể cả khi nhóm không dùng. Nêu rõ vai trò của AI trong việc lên ý tưởng, viết, lập trình và thử nghiệm. Có thể đặt phần khai báo trong phụ lục.'
+              : 'Declare any use of generative AI at each stage, even if none. Describe its role in ideation, writing, code and experiments. You may include the statement in an appendix.'}
           </p>
           <a
             href={COURSE_INFO.iclrPolicyUrl}
@@ -103,10 +101,8 @@ export function ProjectView({ lang, t }: ProjectViewProps) {
         <article className="surface-card">
           <h3>{t.codeSubmissionTitle}</h3>
           <p style={{ color: 'var(--ink-secondary)' }}>
-            Submit a GitHub repository with the midpoint demo and final report. Your README must
-            document dependency installation, API key configuration, how to run the agent, and how
-            to reproduce your evaluation results out of the box (worth <strong>{t.reproducibilityPts}</strong> in
-            the final grade).
+            {vi ? 'Nộp liên kết kho GitHub cùng demo giữa kỳ và báo cáo cuối kỳ. README cần hướng dẫn cài đặt, cấu hình khóa API, chạy tác tử và tái lập kết quả đánh giá. Phần tái lập chiếm 5 điểm.'
+              : 'Submit a GitHub repository with the midpoint demo and final report. Document installation, API key setup, execution and evaluation in the README. Reproducibility is worth five points.'}
           </p>
         </article>
       </div>
@@ -133,10 +129,10 @@ export function ProjectView({ lang, t }: ProjectViewProps) {
 
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 12 }}>
           <span className="badge badge--neutral">
-            {t.pageLimitLabel}: {milestone.pageLimit}
+            {t.pageLimitLabel}: {vi ? milestone.pageLimit.replace('pages', 'trang').replace('ICLR format', 'mẫu ICLR') : milestone.pageLimit}
           </span>
           <span className="badge badge--cardinal">
-            {t.weightLabel}: {milestone.weight}
+            {t.weightLabel}: {vi ? milestone.weight.replace('report', 'báo cáo').replace('final', 'cuối kỳ') : milestone.weight}
           </span>
         </div>
 
@@ -148,27 +144,27 @@ export function ProjectView({ lang, t }: ProjectViewProps) {
           <table className="data-table">
             <thead>
               <tr>
-                <th style={{ width: '30%' }}>Section</th>
-                <th style={{ width: 110 }}>Scoring</th>
-                <th>Description</th>
+                <th style={{ width: '30%' }}>{vi ? 'Hạng mục' : 'Section'}</th>
+                <th style={{ width: 110 }}>{vi ? 'Điểm' : 'Scoring'}</th>
+                <th>{vi ? 'Mô tả' : 'Description'}</th>
               </tr>
             </thead>
             <tbody>
               {milestone.sections.map((s) => (
                 <tr key={s.title}>
-                  <td style={{ fontWeight: 600 }}>{s.title}</td>
+                  <td style={{ fontWeight: 600 }}>{vi ? s.titleVi : s.title}</td>
                   <td>
                     {s.points ? (
                       <span
                         className={`badge ${s.points === 'Required' ? 'badge--neutral' : 'badge--pine'}`}
                       >
-                        {s.points}
+                        {vi ? s.points.replace(/pts?$/, 'điểm').replace('Required', 'Bắt buộc') : s.points}
                       </span>
                     ) : (
-                      <span className="badge badge--neutral">Required</span>
+                      <span className="badge badge--neutral">{vi ? 'Bắt buộc' : 'Required'}</span>
                     )}
                   </td>
-                  <td style={{ color: 'var(--ink-secondary)' }}>{s.description || '—'}</td>
+                  <td style={{ color: 'var(--ink-secondary)' }}>{(vi ? s.descriptionVi : s.description) || '—'}</td>
                 </tr>
               ))}
               {milestone.id === 'final' && (
@@ -178,8 +174,7 @@ export function ProjectView({ lang, t }: ProjectViewProps) {
                     <span className="badge badge--pine">{t.reproducibilityPts}</span>
                   </td>
                   <td style={{ color: 'var(--ink-secondary)' }}>
-                    Teaching team follows your README quick-start path on a simple instance to verify
-                    the system runs and behaves as described in the paper.
+                    {vi ? 'Ban giảng dạy chạy thử một tác vụ theo hướng dẫn trong README để kiểm tra hệ thống có hoạt động đúng như báo cáo.' : 'The teaching team runs a sample task using your README to verify the behavior described in the report.'}
                   </td>
                 </tr>
               )}

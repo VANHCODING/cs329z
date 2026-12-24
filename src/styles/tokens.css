@@ -1,17 +1,17 @@
 :root {
-  --bg-canvas: #FAFAFB;
+  --bg-canvas: #F8F9FB;
   --bg-surface: #FFFFFF;
-  --bg-sidebar: #F6F7F9;
+  --bg-sidebar: #F8F9FB;
   --bg-subtle: #EFF1F4;
   --bg-elevated: #FFFFFF;
 
   --ink-primary: #181D24;
   --ink-secondary: #434C58;
-  --ink-muted: #6C7684;
+  --ink-muted: #626D7D;
   --ink-on-accent: #FFFFFF;
 
-  --brand-cardinal: #8C1515;
-  --brand-cardinal-hover: #721111;
+  --brand-cardinal: #981C2B;
+  --brand-cardinal-hover: #7D1021;
   --brand-cardinal-soft: rgba(140, 21, 21, 0.07);
   --brand-palo-alto: #175E54;
   --brand-palo-alto-hover: #124941;
@@ -28,16 +28,16 @@
   --shadow-md: 0 6px 20px rgba(24, 29, 36, 0.07);
   --shadow-lg: 0 16px 48px rgba(24, 29, 36, 0.14);
 
-  --font-serif: 'Source Serif 4', Georgia, 'Times New Roman', serif;
-  --font-sans: 'Source Sans 3', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-serif: 'Source Serif 4 Variable', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
 
   --radius-sm: 6px;
   --radius-md: 8px;
   --radius-lg: 12px;
   --radius-pill: 999px;
 
-  --nav-height: 58px;
+  --nav-height: 68px;
 }
 
 [data-theme="dark"] {
@@ -49,11 +49,11 @@
 
   --ink-primary: #E6ECF3;
   --ink-secondary: #B4C0CC;
-  --ink-muted: #7F8D9E;
-  --ink-on-accent: #FFFFFF;
+  --ink-muted: #9CAFC1;
+  --ink-on-accent: #35151D;
 
-  --brand-cardinal: #E06363;
-  --brand-cardinal-hover: #EB7979;
+  --brand-cardinal: #FF9298;
+  --brand-cardinal-hover: #FFADB4;
   --brand-cardinal-soft: rgba(224, 99, 99, 0.12);
   --brand-palo-alto: #43BC9C;
   --brand-palo-alto-hover: #57CAA9;

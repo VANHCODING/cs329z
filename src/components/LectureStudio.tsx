@@ -1,8 +1,7 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
-  BookOpen,
   Check,
   CheckCircle2,
   Circle,
@@ -12,24 +11,25 @@ import {
   ExternalLink,
   FileText,
   Languages,
-  NotebookPen,
-  PanelLeftClose,
   PanelLeftOpen,
-  PlayCircle,
-  Search,
   X,
 } from 'lucide-react';
-import { LECTURES, SPECIAL_SCHEDULE_EVENTS, TOTAL_VIDEO_HOURS } from '../data/lectures';
+import { LECTURES, SPECIAL_SCHEDULE_EVENTS } from '../data/lectures';
 import { LECTURE_GUIDES_VI } from '../data/lectureGuidesVi';
 import { Lang, Lecture, LectureStage, Reading } from '../types/course';
 import { Translations } from '../i18n/translations';
-import { VideoPlayer } from './VideoPlayer';
+import { Curriculum } from './Curriculum';
+import { LessonCover } from './LessonCover';
+import { StudyGuide } from './StudyGuide';
+import { courseDate, GuideTarget, lessonTitle, themeName } from '../data/study';
+import { useLocalStorage } from '../hooks/useLocalStorage';
 import { PdfViewer } from './PdfViewer';
 
 interface LectureStudioProps {
   activeLectureId: string;
   onSelectLecture: (id: string) => void;
-  onOpenLectureStage: (id: string, stage: LectureStage) => void;
+  target: GuideTarget;
+  onChangeTarget: (target: GuideTarget) => void;
   activePaperReadingId: string | null;
   onSelectPaperReading: (id: string | null) => void;
   stage: LectureStage;
@@ -61,7 +61,8 @@ function downloadMarkdown(filename: string, content: string) {
 export function LectureStudio({
   activeLectureId,
   onSelectLecture,
-  onOpenLectureStage,
+  target,
+  onChangeTarget,
   activePaperReadingId,
   onSelectPaperReading,
   stage,
@@ -77,8 +78,10 @@ export function LectureStudio({
   lang,
   t,
 }: LectureStudioProps) {
-  const [railCollapsed, setRailCollapsed] = useState(false);
-  const [railQuery, setRailQuery] = useState('');
+  const [railCollapsed, setRailCollapsed] = useLocalStorage('cs329z_collapsed', false);
+  const content = useRef<HTMLDivElement>(null);
+  const selectedReading = useRef<HTMLDivElement>(null);
+  const schedule = useRef<HTMLDialogElement>(null);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [scheduleModalOpen, setScheduleModalOpen] = useState(false);
   const noteTextareaRef = useRef<HTMLTextAreaElement>(null);
@@ -112,27 +115,23 @@ export function LectureStudio({
     return inlineReadings[0];
   }, [inlineReadings, activePaperReadingId]);
 
-  const filteredLectures = useMemo(() => {
-    const q = railQuery.trim().toLowerCase();
-    if (!q) return LECTURES;
-    return LECTURES.filter((l) => {
-      const hay = `${l.code} ${l.title} ${l.theme} ${(l.guests || []).map((g) => g.name).join(' ')}`.toLowerCase();
-      return hay.includes(q);
-    });
-  }, [railQuery]);
-
-  const groupedLectures = useMemo(() => {
-    const groups: Array<{ theme: string; items: Lecture[] }> = [];
-    for (const lec of filteredLectures) {
-      const last = groups[groups.length - 1];
-      if (last && last.theme === lec.theme) {
-        last.items.push(lec);
+  useEffect(() => {
+    if (stage !== 'video') return;
+    const frame = requestAnimationFrame(() => {
+      const tabs = content.current?.querySelector('.study-tabs');
+      if (target.reading) selectedReading.current?.scrollIntoView({block: 'center'});
+      else if (target.term || (target.panel !== 'overview' && content.current?.querySelector('iframe'))) {
+        tabs?.scrollIntoView({ block: 'start' });
       } else {
-        groups.push({ theme: lec.theme, items: [lec] });
+        content.current?.scrollTo(0, 0);
       }
-    }
-    return groups;
-  }, [filteredLectures]);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [activeLecture, stage, target]);
+
+  useEffect(() => {
+    if (scheduleModalOpen) schedule.current?.showModal();
+  }, [scheduleModalOpen]);
 
   const handleCopy = (key: string, text: string) => {
     navigator.clipboard?.writeText(text).then(() => {
@@ -143,6 +142,7 @@ export function LectureStudio({
 
   const handleSelectReadingPdf = (reading: Reading) => {
     if (!reading.inlinePdfUrl) return;
+    onChangeTarget({ panel: 'readings', reading: reading.id });
     onSelectPaperReading(reading.id);
     onStageChange('paper');
   };
@@ -181,12 +181,16 @@ export function LectureStudio({
     downloadMarkdown('cs329z-all-notes.md', md);
   };
 
+  const changePanel = (next: GuideTarget) => {
+    onChangeTarget(next);
+    if (window.innerWidth <= 960 && (content.current?.querySelector('.study-tabs')?.getBoundingClientRect().top ?? 0) < 0) {
+      content.current?.querySelector('.study-tabs')?.scrollIntoView({ block: 'start' });
+    }
+  };
+
   const isCompleted = completedLectures.includes(activeLecture.id);
   const currentNote = lectureNotes[activeLecture.id] || '';
   const wordCount = currentNote.trim() ? currentNote.trim().split(/\s+/).length : 0;
-  const completedCount = completedLectures.length;
-  const progressPct = Math.round((completedCount / LECTURES.length) * 100);
-
   const requiredReadings = activeLecture.readings.filter((r) => !r.isAdditional);
   const additionalReadings = activeLecture.readings.filter((r) => r.isAdditional);
 
@@ -196,12 +200,13 @@ export function LectureStudio({
         const done = completedReadings.includes(r.id);
         const viSummary = activeGuide?.readingSummaries[r.id];
         return (
-          <div key={r.id} className={`reading-row${done ? ' reading-row--done' : ''}`}>
+          <div key={r.id} ref={target.reading === r.id ? selectedReading : undefined} className={`reading-row${target.reading === r.id ? ' reading-row--selected' : ''}${done ? ' reading-row--done' : ''}`}>
             <button
               type="button"
               className={`reading-row__check${done ? ' reading-row__check--done' : ''}`}
               onClick={() => onToggleReadingComplete(r.id)}
-              aria-label={`Mark ${r.title} as read`}
+              aria-pressed={done}
+              aria-label={(lang === 'vi' ? 'Đã đọc ' : 'Read ') + r.title}
             >
               {done ? <CheckCircle2 size={17} /> : <Circle size={17} />}
             </button>
@@ -281,372 +286,89 @@ export function LectureStudio({
         <div className="rail-backdrop" onClick={onCloseMobileRail} />
       )}
 
-      {/* Calm Curriculum Sidebar */}
-      <aside
-        className={`rail${railCollapsed ? ' rail--collapsed' : ''}${mobileRailOpen ? ' rail--mobile-open' : ''}`}
-        aria-label={t.nav.curriculum}
-      >
-        <div className="rail__header">
-          <div className="rail__top-row">
-            <span className="rail__progress-text">
-              {t.studio.progressSummary(completedCount, LECTURES.length, TOTAL_VIDEO_HOURS)}
-            </span>
-            <button
-              type="button"
-              className="ghost-btn ghost-btn--sm"
-              onClick={() => {
-                if (mobileRailOpen) {
-                  onCloseMobileRail();
-                } else {
-                  setRailCollapsed(true);
-                }
-              }}
-              aria-label="Collapse curriculum sidebar"
-            >
-              {mobileRailOpen ? <X size={15} /> : <PanelLeftClose size={15} />}
-            </button>
-          </div>
-
-          <div className="progress-bar" aria-label={`${progressPct}%`}>
-            <div className="progress-bar__fill" style={{ width: `${progressPct}%` }} />
-          </div>
-
-          <div className="rail__search-wrap">
-            <Search size={13} className="rail__search-icon" />
-            <input
-              type="text"
-              className="rail__search"
-              value={railQuery}
-              onChange={(e) => setRailQuery(e.target.value)}
-              placeholder={t.studio.searchLectures}
-            />
-          </div>
-        </div>
-
-        <div className="rail__list">
-          {groupedLectures.length === 0 ? (
-            <div className="empty-state" style={{ padding: '24px 12px' }}>
-              <span className="empty-state__desc">{t.studio.noMatchingLectures}</span>
-              <button
-                type="button"
-                className="btn btn--sm"
-                onClick={() => setRailQuery('')}
-              >
-                {t.studio.clearFilters}
-              </button>
-            </div>
-          ) : (
-            groupedLectures.map((group) => (
-              <div key={group.theme} className="rail-group">
-                <div className="rail-group__title">{group.theme}</div>
-                {group.items.map((lec) => {
-                  const active = lec.id === activeLecture.id;
-                  const done = completedLectures.includes(lec.id);
-                  const lecInlineCount = lec.readings.filter((r) => Boolean(r.inlinePdfUrl)).length;
-                  const hasNote = Boolean((lectureNotes[lec.id] || '').trim());
-                  const numLabel = String(lec.number).padStart(2, '0');
-
-                  return (
-                    <div
-                      key={lec.id}
-                      className={`rail-lesson${active ? ' rail-lesson--active' : ''}`}
-                    >
+      <Curriculum
+        lecture={activeLecture} lang={lang} completed={completedLectures} notes={lectureNotes}
+        collapsed={railCollapsed} mobileOpen={mobileRailOpen}
+        onClose={mobileRailOpen ? onCloseMobileRail : () => setRailCollapsed(true)}
+        onSelect={onSelectLecture} onSchedule={() => { onCloseMobileRail(); setScheduleModalOpen(true); }}
+      />
+      <main className="workbench">
+        {stage === 'video' && (
+          <div className="studio-main" ref={content}>
+            <div className="lesson-container">
+              <LessonCover
+                key={'cover-' + activeLecture.id} lecture={activeLecture} lang={lang} t={t}
+                prev={prevLecture} next={nextLecture} completed={isCompleted}
+                onComplete={() => onToggleLectureComplete(activeLecture.id)}
+                onStage={onStageChange} onSelect={onSelectLecture}
+                expand={railCollapsed ? () => setRailCollapsed(false) : undefined}
+                hasNote={Boolean(currentNote.trim())}
+              />
+              <StudyGuide key={activeLecture.id} lecture={activeLecture} lang={lang} target={target}
+                onChange={changePanel} onSelectLecture={onSelectLecture}>
+                {activeLecture.codeCompanion && (
+                  <div className="code-card">
+                    <div className="code-card__head">
+                      <div className="code-card__title">
+                        <Code2 size={15} style={{ color: 'var(--brand-palo-alto)' }} />
+                        <span>
+                          {t.studio.codeCompanionTitle}{' '}
+                          <span className="mono" style={{ fontSize: 12.5 }}>
+                            {activeLecture.codeCompanion.label}
+                          </span>
+                        </span>
+                      </div>
+                      <a
+                        href={activeLecture.codeCompanion.repoUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-link"
+                      >
+                        {t.studio.openRepo}
+                        <ExternalLink size={12} />
+                      </a>
+                    </div>
+                    <p style={{ fontSize: 14, color: 'var(--ink-secondary)' }}>
+                      {lang === 'vi'
+                        ? activeLecture.codeCompanion.descriptionVi
+                        : activeLecture.codeCompanion.descriptionEn}
+                    </p>
+                    <div className="cmd-box">
+                      <code>{activeLecture.codeCompanion.setupCommand}</code>
                       <button
                         type="button"
-                        className="rail-lesson__head"
-                        onClick={() => {
-                          onOpenLectureStage(lec.id, 'video');
-                          onCloseMobileRail();
-                        }}
+                        className="btn btn--sm"
+                        onClick={() =>
+                          handleCopy('lec5-cmd', activeLecture.codeCompanion!.setupCommand)
+                        }
                       >
-                        <span
-                          className={`rail-lesson__status${done ? ' rail-lesson__status--done' : ''}`}
-                        >
-                          {done ? <CheckCircle2 size={15} /> : <Circle size={15} />}
-                        </span>
-                        <span className="rail-lesson__title">
-                          <span className="rail-lesson__num">{numLabel}.</span> {lec.title}
-                        </span>
+                        {copiedKey === 'lec5-cmd' ? <Check size={12} /> : <Copy size={12} />}
+                        {copiedKey === 'lec5-cmd' ? t.studio.copied : t.studio.copyCommand}
                       </button>
-
-                      {active && (
-                        <div className="rail-lesson__tree">
-                          <button
-                            type="button"
-                            className={`rail-subitem${stage === 'video' ? ' rail-subitem--active' : ''}`}
-                            onClick={() => {
-                              onStageChange('video');
-                              onCloseMobileRail();
-                            }}
-                          >
-                            <PlayCircle size={14} />
-                            <span>{t.studio.subVideo}</span>
-                            <span className="rail-subitem__meta mono">{lec.duration}</span>
-                          </button>
-
-                          {lec.slidesUrl && (
-                            <button
-                              type="button"
-                              className={`rail-subitem${stage === 'slides' ? ' rail-subitem--active' : ''}`}
-                              onClick={() => {
-                                onStageChange('slides');
-                                onCloseMobileRail();
-                              }}
-                            >
-                              <FileText size={14} />
-                              <span>{t.studio.subSlide}</span>
-                            </button>
-                          )}
-
-                          {lecInlineCount > 0 && (
-                            <button
-                              type="button"
-                              className={`rail-subitem${stage === 'paper' ? ' rail-subitem--active' : ''}`}
-                              onClick={() => {
-                                onStageChange('paper');
-                                onCloseMobileRail();
-                              }}
-                            >
-                              <BookOpen size={14} />
-                              <span>{t.studio.subPapers(lecInlineCount)}</span>
-                            </button>
-                          )}
-
-                          <button
-                            type="button"
-                            className={`rail-subitem${stage === 'notes' ? ' rail-subitem--active' : ''}`}
-                            onClick={() => {
-                              onStageChange('notes');
-                              onCloseMobileRail();
-                            }}
-                          >
-                            <NotebookPen size={14} />
-                            <span>{t.studio.subNotes}</span>
-                            {hasNote && <span className="rail-subitem__dot" />}
-                          </button>
-                        </div>
-                      )}
                     </div>
-                  );
-                })}
-              </div>
-            ))
-          )}
-
-          <div className="rail__footer">
-            <button
-              type="button"
-              className="text-link"
-              onClick={() => setScheduleModalOpen(true)}
-            >
-              {t.studio.viewFullSchedule}
-            </button>
-          </div>
-        </div>
-      </aside>
-
-      {/* Main Single-Focus Learning Area */}
-      <section className="workbench">
-        {railCollapsed && stage === 'video' && (
-          <button
-            type="button"
-            className="floating-expand-btn"
-            onClick={() => setRailCollapsed(false)}
-            title={t.nav.curriculum}
-            aria-label={t.nav.curriculum}
-          >
-            <PanelLeftOpen size={16} />
-          </button>
-        )}
-
-        {/* Stage 1 (Default): Distraction-free Video Lesson */}
-        {stage === 'video' && (
-          <div className="studio-main">
-            <div className="lesson-container">
-              <header className="lesson-head">
-                <div className="lesson-head__info">
-                  <div className="lesson-head__breadcrumb">
-                    {t.studio.weekLabel(activeLecture.week)} · {activeLecture.date} · {activeLecture.theme}
                   </div>
-                  <h1 className="lesson-head__title">{activeLecture.title}</h1>
-                </div>
-
-                <button
-                  type="button"
-                  className={`complete-pill${isCompleted ? ' complete-pill--done' : ''}`}
-                  onClick={() => onToggleLectureComplete(activeLecture.id)}
-                >
-                  {isCompleted ? <CheckCircle2 size={15} /> : <Circle size={15} />}
-                  <span>{isCompleted ? t.studio.completed : t.studio.markDone}</span>
-                </button>
-              </header>
-
-              <VideoPlayer
-                title={`${activeLecture.code}: ${activeLecture.title}`}
-                source="youtube"
-                mediaId={activeLecture.videoId}
-                watchUrl={activeLecture.videoWatchUrl}
-                duration={activeLecture.duration}
-                embedBlocked={activeLecture.embedBlocked}
-                lang={lang}
-                t={t.video}
-              />
-
-              {activeLecture.slidesUrl && (
-                <button
-                  type="button"
-                  className="slide-row-cta"
-                  onClick={() => onStageChange('slides')}
-                >
-                  <span className="slide-row-cta__left">
-                    <FileText size={17} style={{ color: 'var(--brand-cardinal)' }} />
-                    <span>{t.studio.openSlideRowLabel}</span>
-                  </span>
-                  <span className="slide-row-cta__action">
-                    {t.studio.openSlideRowAction}
-                    <ArrowRight size={14} />
-                  </span>
-                </button>
-              )}
-
-              <div className="lesson-prose">
-                {activeLecture.guests && activeLecture.guests.length > 0 && (
-                  <p className="lesson-guests">
-                    <span>
-                      {activeLecture.isFireside ? t.studio.firesideBadge : t.studio.guestBadge}:{' '}
-                    </span>
-                    {activeLecture.guests.map((g, idx) => (
-                      <span key={g.name}>
-                        {idx > 0 && ', '}
-                        <a href={g.url} target="_blank" rel="noopener noreferrer">
-                          {g.name}
-                        </a>
-                      </span>
-                    ))}
-                  </p>
                 )}
 
-                <p className="lecture-details__desc">
-                  {lang === 'vi' && activeGuide
-                    ? activeGuide.summaryVi
-                    : activeLecture.description}
-                </p>
-              </div>
-
-              {activeGuide && (
-                <>
-                  <section className="guide-section">
-                    <h2 className="lesson-section-title">{t.studio.guideOutlineTitle}</h2>
-                    <div className="guide-outline">
-                      {activeGuide.keyTakeaways.map((sec) => (
-                        <div key={sec.heading} className="guide-outline__block">
-                          <h3>{sec.heading}</h3>
-                          <ul>
-                            {sec.points.map((pt) => (
-                              <li key={pt}>{pt}</li>
-                            ))}
-                          </ul>
-                        </div>
-                      ))}
-                    </div>
+                {activeLecture.readings.length > 0 && (
+                  <section className="lesson-readings">
+                    <h2 className="lesson-section-title">{t.studio.readingsTitle}</h2>
+                    {requiredReadings.length > 0 && (
+                      <>
+                        <div className="readings-group-label">{t.studio.requiredReadings}</div>
+                        {renderReadingList(requiredReadings)}
+                      </>
+                    )}
+                    {additionalReadings.length > 0 && (
+                      <>
+                        <div className="readings-group-label">{t.studio.additionalReadings}</div>
+                        {renderReadingList(additionalReadings)}
+                      </>
+                    )}
                   </section>
+                )}
 
-                  <section className="guide-section">
-                    <h2 className="lesson-section-title">{t.studio.guideGlossaryTitle}</h2>
-                    <div className="glossary-table-wrap">
-                      <table className="glossary-table">
-                        <thead>
-                          <tr>
-                            <th style={{ width: '32%' }}>{t.studio.guideGlossaryTerm}</th>
-                            <th>{t.studio.guideGlossaryMeaning}</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {activeGuide.glossary.map((g) => (
-                            <tr key={g.term}>
-                              <td>
-                                <div className="glossary-term">{g.term}</div>
-                                <div className="glossary-vi">{g.vi}</div>
-                              </td>
-                              <td className="glossary-desc">{g.explanation}</td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                  </section>
-                </>
-              )}
-
-              {activeLecture.codeCompanion && (
-                <div className="code-card">
-                  <div className="code-card__head">
-                    <div className="code-card__title">
-                      <Code2 size={15} style={{ color: 'var(--brand-palo-alto)' }} />
-                      <span>
-                        {t.studio.codeCompanionTitle}:{' '}
-                        <span className="mono" style={{ fontSize: 12.5 }}>
-                          {activeLecture.codeCompanion.label}
-                        </span>
-                      </span>
-                    </div>
-                    <a
-                      href={activeLecture.codeCompanion.repoUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-link"
-                    >
-                      {t.studio.openRepo}
-                      <ExternalLink size={12} />
-                    </a>
-                  </div>
-                  <p style={{ fontSize: 14, color: 'var(--ink-secondary)' }}>
-                    {lang === 'vi'
-                      ? activeLecture.codeCompanion.descriptionVi
-                      : activeLecture.codeCompanion.descriptionEn}
-                  </p>
-                  <div className="cmd-box">
-                    <code>{activeLecture.codeCompanion.setupCommand}</code>
-                    <button
-                      type="button"
-                      className="btn btn--sm"
-                      onClick={() =>
-                        handleCopy('lec5-cmd', activeLecture.codeCompanion!.setupCommand)
-                      }
-                    >
-                      {copiedKey === 'lec5-cmd' ? <Check size={12} /> : <Copy size={12} />}
-                      {copiedKey === 'lec5-cmd' ? t.studio.copied : t.studio.copyCommand}
-                    </button>
-                  </div>
-                </div>
-              )}
-
-              {activeLecture.readings.length > 0 && (
-                <section className="lesson-readings">
-                  <h2 className="lesson-section-title">{t.studio.readingsTitle}</h2>
-                  {requiredReadings.length > 0 && (
-                    <>
-                      <div className="readings-group-label">{t.studio.requiredReadings}</div>
-                      {renderReadingList(requiredReadings)}
-                    </>
-                  )}
-                  {additionalReadings.length > 0 && (
-                    <>
-                      <div className="readings-group-label">{t.studio.additionalReadings}</div>
-                      {renderReadingList(additionalReadings)}
-                    </>
-                  )}
-                </section>
-              )}
-
-              {activeGuide && (
-                <aside className="guide-tip">
-                  <strong>{t.studio.guideTipTitle}</strong>
-                  <p>{t.studio.guideTipBody}</p>
-                </aside>
-              )}
-
-              {/* Bottom Lesson Navigation */}
+                {!activeLecture.readings.length && <p className="empty-state">{t.studio.noReadings}</p>}
+              </StudyGuide>
               <nav className="lesson-pager" aria-label="Lesson navigation">
                 {prevLecture ? (
                   <button
@@ -658,7 +380,7 @@ export function LectureStudio({
                       <ArrowLeft size={13} />
                       {t.studio.prevLecture}
                     </span>
-                    <span className="lesson-pager__title">{prevLecture.title}</span>
+                    <span className="lesson-pager__title">{lessonTitle(prevLecture, lang)}</span>
                   </button>
                 ) : (
                   <div />
@@ -674,7 +396,7 @@ export function LectureStudio({
                       {t.studio.nextLecture}
                       <ArrowRight size={13} />
                     </span>
-                    <span className="lesson-pager__title">{nextLecture.title}</span>
+                    <span className="lesson-pager__title">{lessonTitle(nextLecture, lang)}</span>
                   </button>
                 )}
               </nav>
@@ -801,7 +523,7 @@ export function LectureStudio({
                     className="btn btn--sm"
                     onClick={() => handleInsertNoteSnippet('- ')}
                   >
-                    Bullet
+                    {lang === 'vi' ? 'Danh sách' : 'Bullet'}
                   </button>
                   <button
                     type="button"
@@ -815,7 +537,7 @@ export function LectureStudio({
                     className="btn btn--sm"
                     onClick={() => handleInsertNoteSnippet('> ')}
                   >
-                    Quote
+                    {lang === 'vi' ? 'Trích dẫn' : 'Quote'}
                   </button>
                 </div>
                 <div className="notes-toolbar__right">
@@ -840,7 +562,7 @@ export function LectureStudio({
 
               <div className="notes-canvas">
                 <div className="notes-canvas__inner">
-                  <h2 className="notes-canvas__title">{activeLecture.title}</h2>
+                  <h2 className="notes-canvas__title">{lessonTitle(activeLecture, lang)}</h2>
                   <textarea
                     ref={noteTextareaRef}
                     className="notes-textarea"
@@ -862,13 +584,12 @@ export function LectureStudio({
             </div>
           </div>
         )}
-      </section>
+      </main>
 
       {/* Full 11-Week Schedule Modal */}
       {scheduleModalOpen && (
-        <div
+        <dialog ref={schedule} onClose={() => setScheduleModalOpen(false)}
           className="modal-backdrop"
-          role="dialog"
           aria-modal="true"
           aria-label={t.studio.fullScheduleTitle}
           onClick={(e) => {
@@ -897,20 +618,20 @@ export function LectureStudio({
                 <table className="data-table">
                   <thead>
                     <tr>
-                      <th style={{ width: 64 }}>Week</th>
-                      <th style={{ width: 112 }}>Date</th>
-                      <th>Lecture</th>
-                      <th style={{ width: 110 }}>Duration</th>
+                      <th style={{ width: 64 }}>{lang === 'vi' ? 'Tuần' : 'Week'}</th>
+                      <th style={{ width: 112 }}>{lang === 'vi' ? 'Ngày' : 'Date'}</th>
+                      <th>{lang === 'vi' ? 'Bài học' : 'Lecture'}</th>
+                      <th style={{ width: 110 }}>{lang === 'vi' ? 'Thời lượng' : 'Duration'}</th>
                     </tr>
                   </thead>
                   <tbody>
                     {LECTURES.map((lec) => (
                       <tr key={lec.id}>
                         <td className="mono">{lec.week}</td>
-                        <td>{lec.date}</td>
+                        <td>{courseDate(lec.date, lang)}</td>
                         <td>
                           <div style={{ fontSize: 11.5, fontWeight: 600, color: 'var(--ink-muted)' }}>
-                            {lec.theme}
+                            {themeName(lec.theme, lang)}
                           </div>
                           <button
                             type="button"
@@ -932,7 +653,7 @@ export function LectureStudio({
                               onCloseMobileRail();
                             }}
                           >
-                            {lec.code}: {lec.title}
+                            {lec.code} · {lessonTitle(lec, lang)}
                           </button>
                         </td>
                         <td className="mono" style={{ fontSize: 12.5, color: 'var(--ink-muted)' }}>
@@ -946,9 +667,9 @@ export function LectureStudio({
                         className={ev.type === 'holiday' ? 'is-holiday' : 'is-demo'}
                       >
                         <td className="mono">{ev.week}</td>
-                        <td>{ev.date}</td>
+                        <td>{courseDate(ev.date, lang)}</td>
                         <td colSpan={2}>
-                          <strong>{ev.title}</strong>
+                          <strong>{lang === 'vi' ? (ev.type === 'holiday' ? 'Nghỉ Lễ Tạ ơn' : 'Trình diễn đồ án cuối kỳ') : ev.title}</strong>
                           {ev.description && (
                             <div style={{ fontSize: 13, marginTop: 2 }}>{ev.description}</div>
                           )}
@@ -960,7 +681,7 @@ export function LectureStudio({
               </div>
             </div>
           </div>
-        </div>
+        </dialog>
       )}
     </div>
   );
